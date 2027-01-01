@@ -366,6 +366,50 @@
         </div>
     </div>
 
+    <!-- ==================== TEAM MEMBER CREATE/EDIT MODAL ==================== -->
+    <div id="team-modal" class="fixed inset-0 bg-slate-900/60 z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden fade-in">
+            <div class="px-6 py-4 bg-navy-900 text-white flex justify-between items-center">
+                <h3 id="team-modal-title" class="font-bold text-base"><i class="fa-solid fa-user-plus text-teal-400 mr-2"></i>Tambah Anggota Tim</h3>
+                <button onclick="closeTeamModal()" class="text-slate-300 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <form id="team-form" onsubmit="saveTeamMember(event)" class="p-6 space-y-3.5 text-sm">
+                <input type="hidden" id="team-id">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Lengkap *</label>
+                    <input id="team-name" required type="text" placeholder="Contoh: Nadia Putri" class="w-full px-3 py-2 border border-slate-200 rounded-xl focus:ring-2 focus:ring-teal-500 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Email Perusahaan *</label>
+                    <input id="team-email" required type="email" placeholder="nadia.putri@projectflow.co.id" class="w-full px-3 py-2 border border-slate-200 rounded-xl focus:ring-2 focus:ring-teal-500 focus:outline-none">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Jabatan *</label>
+                        <input id="team-position" required type="text" placeholder="Project Engineer" class="w-full px-3 py-2 border border-slate-200 rounded-xl focus:ring-2 focus:ring-teal-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Departemen *</label>
+                        <input id="team-dept" required type="text" placeholder="Operasional" class="w-full px-3 py-2 border border-slate-200 rounded-xl focus:ring-2 focus:ring-teal-500 focus:outline-none">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Role / Hak Akses (RBAC)</label>
+                    <select id="team-role" class="w-full px-3 py-2 border border-slate-200 rounded-xl bg-white focus:ring-2 focus:ring-teal-500 focus:outline-none">
+                        <option value="Super Admin">Super Admin</option>
+                        <option value="Project Manager">Project Manager</option>
+                        <option value="Team Leader">Team Leader</option>
+                        <option value="Team Member" selected>Team Member</option>
+                    </select>
+                </div>
+                <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+                    <button type="button" onclick="closeTeamModal()" class="px-4 py-2 text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl">Batal</button>
+                    <button type="submit" class="px-5 py-2 text-xs font-semibold text-white bg-teal-600 hover:bg-teal-700 rounded-xl shadow">Simpan Anggota</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <!-- ==================== EXPORT MODAL ==================== -->
     <div id="export-modal" class="fixed inset-0 bg-slate-900/60 z-50 hidden items-center justify-center p-4">
         <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden fade-in">
@@ -1207,19 +1251,118 @@
 
         // ---- 8. TEAM MANAGEMENT ----
         function renderTeam(el) {
+            const isAdmin = state.currentUser.role === 'Super Admin';
             el.innerHTML = `
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 fade-in">
-                ${state.team.map(t => `
-                <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 flex items-center gap-4">
-                    <img src="${t.avatar}" class="w-14 h-14 rounded-full border-2 border-teal-500">
-                    <div class="min-w-0">
-                        <h4 class="font-bold text-navy-900 text-sm truncate">${t.name}</h4>
-                        <p class="text-xs text-slate-600 truncate">${t.position}</p>
-                        <p class="text-[10px] text-slate-400 truncate">${t.email}</p>
-                        <span class="inline-block mt-1.5 px-2 py-0.5 text-[10px] font-bold rounded-full bg-teal-50 text-teal-700 border border-teal-200">${t.role}</span>
+            <div class="space-y-4 fade-in">
+                <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex flex-wrap justify-between items-center gap-3">
+                    <div>
+                        <h3 class="font-bold text-navy-900 text-sm">Struktur Anggota Tim (${state.team.length})</h3>
+                        <p class="text-[11px] text-slate-500">${isAdmin ? 'Anda memiliki akses Super Admin untuk menambah, mengedit, atau menghapus anggota tim.' : 'Hanya Super Admin yang dapat mengelola (tambah/edit/hapus) anggota tim.'}</p>
                     </div>
-                </div>`).join('')}
+                    ${isAdmin ? `
+                        <button onclick="openTeamModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold bg-teal-600 hover:bg-teal-700 text-white rounded-xl shadow-sm transition">
+                            <i class="fa-solid fa-user-plus"></i> Tambah Anggota
+                        </button>
+                    ` : `
+                        <span class="px-2.5 py-1 text-[10px] font-bold rounded-full bg-slate-100 text-slate-500"><i class="fa-solid fa-lock mr-1"></i>Read Only</span>
+                    `}
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                    ${state.team.map(t => `
+                    <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 flex items-start gap-4 relative group">
+                        <img src="${t.avatar}" class="w-14 h-14 rounded-full border-2 border-teal-500 flex-shrink-0">
+                        <div class="min-w-0 flex-1">
+                            <h4 class="font-bold text-navy-900 text-sm truncate">${t.name}</h4>
+                            <p class="text-xs text-slate-600 truncate">${t.position}</p>
+                            <p class="text-[10px] text-slate-500 truncate">${t.dept}</p>
+                            <p class="text-[10px] text-slate-400 truncate">${t.email}</p>
+                            <span class="inline-block mt-1.5 px-2 py-0.5 text-[10px] font-bold rounded-full bg-teal-50 text-teal-700 border border-teal-200">${t.role}</span>
+                        </div>
+                        ${isAdmin ? `
+                        <div class="flex flex-col gap-1">
+                            <button onclick="openTeamModal('${t.id}')" title="Edit / Ganti Anggota" class="p-1.5 text-slate-400 hover:text-teal-600 hover:bg-teal-50 rounded-lg transition">
+                                <i class="fa-solid fa-pen-to-square text-xs"></i>
+                            </button>
+                            <button onclick="deleteTeamMember('${t.id}')" title="Hapus Anggota" class="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition">
+                                <i class="fa-solid fa-trash text-xs"></i>
+                            </button>
+                        </div>
+                        ` : ''}
+                    </div>`).join('')}
+                </div>
             </div>`;
+        }
+
+        function openTeamModal(id = null) {
+            if (state.currentUser.role !== 'Super Admin') {
+                showToast('Akses ditolak: Hanya Super Admin yang dapat mengelola tim');
+                return;
+            }
+            const m = document.getElementById('team-modal');
+            if (id) {
+                const t = state.team.find(x => x.id === id);
+                if (!t) return;
+                document.getElementById('team-modal-title').innerHTML = '<i class="fa-solid fa-user-pen text-teal-400 mr-2"></i>Edit / Ganti Anggota Tim';
+                document.getElementById('team-id').value = t.id;
+                document.getElementById('team-name').value = t.name;
+                document.getElementById('team-email').value = t.email;
+                document.getElementById('team-position').value = t.position;
+                document.getElementById('team-dept').value = t.dept;
+                document.getElementById('team-role').value = t.role;
+            } else {
+                document.getElementById('team-modal-title').innerHTML = '<i class="fa-solid fa-user-plus text-teal-400 mr-2"></i>Tambah Anggota Tim Baru';
+                document.getElementById('team-form').reset();
+                document.getElementById('team-id').value = '';
+            }
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+        }
+
+        function closeTeamModal() {
+            const m = document.getElementById('team-modal');
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+        }
+
+        function saveTeamMember(e) {
+            e.preventDefault();
+            if (state.currentUser.role !== 'Super Admin') return;
+            const id = document.getElementById('team-id').value;
+            const name = document.getElementById('team-name').value.trim();
+            const payload = {
+                name,
+                email: document.getElementById('team-email').value.trim(),
+                position: document.getElementById('team-position').value.trim(),
+                dept: document.getElementById('team-dept').value.trim(),
+                role: document.getElementById('team-role').value,
+                avatar: `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=0d9488&color=fff`
+            };
+
+            if (id) {
+                const idx = state.team.findIndex(t => t.id === id);
+                if (idx !== -1) state.team[idx] = { ...state.team[idx], ...payload };
+                showToast(`Data anggota "${name}" berhasil diperbarui`);
+            } else {
+                state.team.push({
+                    id: 'USR-' + String(Date.now()).slice(-4),
+                    ...payload
+                });
+                showToast(`Anggota baru "${name}" berhasil ditambahkan`);
+            }
+            closeTeamModal();
+            navigate('team');
+        }
+
+        function deleteTeamMember(id) {
+            if (state.currentUser.role !== 'Super Admin') {
+                showToast('Akses ditolak: Hanya Super Admin yang dapat menghapus anggota');
+                return;
+            }
+            const member = state.team.find(t => t.id === id);
+            if (!member) return;
+            state.team = state.team.filter(t => t.id !== id);
+            navigate('team');
+            showToast(`Anggota "${member.name}" telah dihapus dari tim`);
         }
 
         // ---- 9. SETTINGS ----
