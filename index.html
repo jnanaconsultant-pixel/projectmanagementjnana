@@ -1,0 +1,1498 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ProjectFlow – Integrated Project Management System</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Chart.js for Visualizations -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        navy: {
+                            50: '#f0f4f8',
+                            100: '#d9e2ec',
+                            700: '#1e3a5f',
+                            800: '#102a43',
+                            900: '#0b192c',
+                        },
+                        teal: {
+                            50: '#f0fdfa',
+                            100: '#ccfbf1',
+                            500: '#14b8a6',
+                            600: '#0d9488',
+                            700: '#0f766e',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f4f7f9; }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        /* Kanban Drag Styles */
+        .kanban-col { min-height: 460px; }
+        .kanban-card { cursor: grab; transition: transform 0.15s ease, box-shadow 0.15s ease; }
+        .kanban-card:active { cursor: grabbing; transform: scale(1.02); }
+        .drag-over { background-color: #e6fffa !important; border: 2px dashed #0d9488 !important; }
+        /* Print / Export PDF Styling */
+        @media print {
+            aside, header, .no-print { display: none !important; }
+            main { margin: 0 !important; padding: 0 !important; width: 100% !important; }
+            .print-break { page-break-before: always; }
+        }
+        /* Smooth fade */
+        .fade-in { animation: fadeIn 0.25s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body class="text-slate-800 antialiased overflow-x-hidden">
+
+    <!-- ==================== LOGIN SCREEN ==================== -->
+    <div id="login-screen" class="min-h-screen flex items-center justify-center bg-gradient-to-br from-navy-900 via-navy-800 to-teal-900 p-4">
+        <div class="w-full max-w-md bg-white rounded-2xl shadow-2xl overflow-hidden fade-in">
+            <div class="bg-navy-900 p-6 text-center relative overflow-hidden">
+                <div class="absolute -right-6 -top-6 w-24 h-24 rounded-full bg-teal-500/20"></div>
+                <div class="bg-white rounded-xl px-4 py-2.5 shadow-lg inline-flex items-center justify-center mb-3 max-w-[280px]">
+                    <img id="login-logo-img" src="Copy of Belajar menerima.png" alt="Company Logo" class="h-12 w-auto object-contain">
+                </div>
+                <h1 class="text-2xl font-bold text-white tracking-tight">ProjectFlow</h1>
+                <p class="text-xs text-teal-300 font-medium tracking-wider uppercase mt-1">Integrated Project Management System</p>
+            </div>
+            <div class="p-6 sm:p-8 space-y-5">
+                <div class="text-center">
+                    <h2 class="text-lg font-bold text-navy-900">Masuk dengan Akun Perusahaan</h2>
+                    <p class="text-xs text-slate-500 mt-1">Terintegrasi dengan Google Workspace & Microsoft 365</p>
+                </div>
+
+                <!-- SSO Buttons -->
+                <div class="space-y-2.5">
+                    <button onclick="loginWithSSO('Google Workspace')" class="w-full flex items-center justify-center gap-3 px-4 py-2.5 border border-slate-200 rounded-xl hover:bg-slate-50 transition font-medium text-sm text-slate-700 shadow-sm">
+                        <i class="fa-brands fa-google text-red-500 text-base"></i> Lanjutkan dengan Google Workspace
+                    </button>
+                    <button onclick="loginWithSSO('Microsoft 365')" class="w-full flex items-center justify-center gap-3 px-4 py-2.5 border border-slate-200 rounded-xl hover:bg-slate-50 transition font-medium text-sm text-slate-700 shadow-sm">
+                        <i class="fa-brands fa-microsoft text-blue-600 text-base"></i> Lanjutkan dengan Microsoft 365
+                    </button>
+                </div>
+
+                <div class="relative flex items-center py-1">
+                    <div class="flex-grow border-t border-slate-200"></div>
+                    <span class="flex-shrink mx-3 text-xs text-slate-400">atau login email perusahaan</span>
+                    <div class="flex-grow border-t border-slate-200"></div>
+                </div>
+
+                <form onsubmit="handleManualLogin(event)" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Email Perusahaan</label>
+                        <input id="login-email" type="email" required value="budi.santoso@projectflow.co.id" class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Simulasi Role Pengguna (RBAC)</label>
+                        <select id="login-role" class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500 bg-white">
+                            <option value="Super Admin">Super Admin (Akses Penuh)</option>
+                            <option value="Project Manager" selected>Project Manager (Kelola Proyek & Tim)</option>
+                            <option value="Team Leader">Team Leader (Monitor & Review Tugas)</option>
+                            <option value="Team Member">Team Member (Eksekusi & Kunjungan)</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="w-full py-3 bg-navy-900 hover:bg-navy-800 text-white font-semibold rounded-xl shadow-md transition text-sm">
+                        Masuk ke Dashboard <i class="fa-solid fa-arrow-right ml-1.5"></i>
+                    </button>
+                </form>
+                <p class="text-[11px] text-center text-slate-400">Dilindungi enkripsi perusahaan • v2.4.0 Enterprise</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MAIN APP SHELL ==================== -->
+    <div id="app-shell" class="hidden min-h-screen flex">
+        
+        <!-- Mobile Sidebar Backdrop -->
+        <div id="sidebar-backdrop" onclick="toggleSidebar(false)" class="fixed inset-0 bg-slate-900/50 z-40 hidden lg:hidden"></div>
+
+        <!-- Sidebar Navigation -->
+        <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-50 w-64 bg-navy-900 text-slate-300 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-in-out shadow-xl">
+            <!-- Brand -->
+            <div class="h-16 flex items-center justify-between px-4 border-b border-navy-800">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="bg-white rounded-lg px-1.5 py-1 flex items-center justify-center shadow flex-shrink-0">
+                        <img id="sidebar-logo-img" src="Copy of Belajar menerima.png" alt="Company Logo" class="h-7 w-auto object-contain max-w-[90px]">
+                    </div>
+                    <div class="min-w-0">
+                        <span class="text-white font-bold text-sm tracking-tight block leading-none truncate">ProjectFlow</span>
+                        <span class="text-[9px] text-teal-400 uppercase tracking-wider">Enterprise Suite</span>
+                    </div>
+                </div>
+                <button onclick="toggleSidebar(false)" class="lg:hidden text-slate-400 hover:text-white p-1">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <!-- Navigation Menu -->
+            <nav class="flex-1 overflow-y-auto py-4 px-3 space-y-1 text-sm" id="sidebar-nav">
+                <button data-page="dashboard" onclick="navigate('dashboard')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition font-medium">
+                    <i class="fa-solid fa-chart-pie w-5 text-center"></i> Dashboard
+                </button>
+                <button data-page="my-tasks" onclick="navigate('my-tasks')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition font-medium">
+                    <i class="fa-solid fa-user-check w-5 text-center"></i> My Tasks
+                </button>
+                <button data-page="todo" onclick="navigate('todo')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition font-medium">
+                    <i class="fa-solid fa-list-check w-5 text-center"></i> To Do List
+                </button>
+                <button data-page="kanban" onclick="navigate('kanban')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition font-medium">
+                    <i class="fa-solid fa-table-columns w-5 text-center"></i> Kanban Board
+                </button>
+                <button data-page="projects" onclick="navigate('projects')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition font-medium">
+                    <i class="fa-solid fa-folder-open w-5 text-center"></i> Projects
+                </button>
+                <button data-page="field-visits" onclick="navigate('field-visits')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition font-medium">
+                    <i class="fa-solid fa-location-dot w-5 text-center"></i> Field Visit Monitoring
+                </button>
+                <button data-page="reports" onclick="navigate('reports')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition font-medium">
+                    <i class="fa-solid fa-file-arrow-up w-5 text-center"></i> Reports & Documents
+                </button>
+                <button data-page="analytics" onclick="navigate('analytics')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition font-medium">
+                    <i class="fa-solid fa-chart-line w-5 text-center"></i> Analytics
+                </button>
+                <button data-page="team" onclick="navigate('team')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition font-medium">
+                    <i class="fa-solid fa-users w-5 text-center"></i> Team Management
+                </button>
+                <button data-page="settings" onclick="navigate('settings')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition font-medium">
+                    <i class="fa-solid fa-gear w-5 text-center"></i> Settings
+                </button>
+            </nav>
+
+            <!-- Logged-in User Card -->
+            <div class="p-3 border-t border-navy-800 bg-navy-900/80">
+                <div class="flex items-center gap-3 p-2 rounded-xl bg-navy-800/60">
+                    <img id="sidebar-avatar" src="https://ui-avatars.com/api/?name=Budi+Santoso&background=0d9488&color=fff" alt="User" class="w-9 h-9 rounded-full object-cover border border-teal-400">
+                    <div class="flex-1 min-w-0">
+                        <p id="sidebar-name" class="text-xs font-semibold text-white truncate">Budi Santoso</p>
+                        <p id="sidebar-role" class="text-[10px] text-teal-400 truncate">Project Manager</p>
+                    </div>
+                    <button onclick="logout()" title="Keluar" class="text-slate-400 hover:text-red-400 p-1.5 transition">
+                        <i class="fa-solid fa-right-from-bracket"></i>
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <div class="flex-1 flex flex-col min-w-0">
+            <!-- Top Header -->
+            <header class="h-16 bg-white border-b border-slate-200 px-4 lg:px-6 flex items-center justify-between sticky top-0 z-30">
+                <div class="flex items-center gap-3 min-w-0">
+                    <button onclick="toggleSidebar(true)" class="lg:hidden p-2 rounded-lg hover:bg-slate-100 text-slate-600">
+                        <i class="fa-solid fa-bars text-lg"></i>
+                    </button>
+                    <div>
+                        <h2 id="page-title" class="text-base sm:text-lg font-bold text-navy-900 truncate">Dashboard Utama</h2>
+                        <p id="page-subtitle" class="text-[11px] text-slate-500 hidden sm:block">Ringkasan aktivitas perusahaan & kunjungan lapangan • Januari 2027</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 sm:gap-3">
+                    <!-- Quick Search -->
+                    <div class="hidden md:flex items-center bg-slate-100 rounded-xl px-3 py-1.5 border border-slate-200">
+                        <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs mr-2"></i>
+                        <input id="global-search" oninput="handleGlobalSearch(this.value)" type="text" placeholder="Cari tugas, proyek, lokasi..." class="bg-transparent text-xs focus:outline-none w-44">
+                    </div>
+                    <!-- Export Menu -->
+                    <button onclick="openExportModal()" class="no-print hidden sm:inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold bg-teal-50 text-teal-700 hover:bg-teal-100 rounded-xl border border-teal-200 transition">
+                        <i class="fa-solid fa-download"></i> Export
+                    </button>
+                    <!-- Notification Bell -->
+                    <button onclick="toggleNotificationPanel()" class="relative p-2 rounded-xl hover:bg-slate-100 text-slate-600 transition">
+                        <i class="fa-solid fa-bell text-base"></i>
+                        <span id="notif-badge" class="absolute top-1 right-1 w-4 h-4 bg-red-500 text-white text-[9px] font-bold rounded-full flex items-center justify-center">4</span>
+                    </button>
+                    <!-- Quick Add Task -->
+                    <button onclick="openTaskModal()" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold bg-navy-900 text-white hover:bg-navy-800 rounded-xl shadow-sm transition">
+                        <i class="fa-solid fa-plus"></i> <span class="hidden sm:inline">Tugas Baru</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Page Container -->
+            <main id="main-content" class="flex-1 p-4 lg:p-6 overflow-y-auto">
+                <!-- Content dynamically injected by JS -->
+            </main>
+        </div>
+    </div>
+
+    <!-- ==================== NOTIFICATION DRAWER ==================== -->
+    <div id="notif-panel" class="fixed inset-y-0 right-0 w-full max-w-sm bg-white shadow-2xl z-50 transform translate-x-full transition-transform duration-200 flex flex-col border-l border-slate-200">
+        <div class="p-4 border-b border-slate-200 flex items-center justify-between bg-navy-900 text-white">
+            <div class="flex items-center gap-2">
+                <i class="fa-solid fa-bell text-teal-400"></i>
+                <h3 class="font-bold text-sm">Notifikasi & Pengingat</h3>
+            </div>
+            <button onclick="toggleNotificationPanel()" class="text-slate-300 hover:text-white p-1">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+        <div class="p-3 border-b border-slate-100 flex justify-between items-center text-xs bg-slate-50">
+            <span class="text-slate-500">Terhubung ke Email Perusahaan</span>
+            <button onclick="markAllNotificationsRead()" class="text-teal-600 font-semibold hover:underline">Tandai semua dibaca</button>
+        </div>
+        <div id="notif-list" class="flex-1 overflow-y-auto divide-y divide-slate-100"></div>
+    </div>
+
+    <!-- ==================== TASK CREATE/EDIT MODAL ==================== -->
+    <div id="task-modal" class="fixed inset-0 bg-slate-900/60 z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden fade-in">
+            <div class="px-6 py-4 bg-navy-900 text-white flex justify-between items-center">
+                <h3 id="task-modal-title" class="font-bold text-base">Buat Tugas Baru</h3>
+                <button onclick="closeTaskModal()" class="text-slate-300 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <form id="task-form" onsubmit="saveTask(event)" class="p-6 overflow-y-auto space-y-4 text-sm">
+                <input type="hidden" id="task-id">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Judul Pekerjaan *</label>
+                        <input id="task-title" required type="text" placeholder="Contoh: Audit Jaringan Fiber Cabang Bandung" class="w-full px-3 py-2 border border-slate-200 rounded-xl focus:ring-2 focus:ring-teal-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Proyek *</label>
+                        <select id="task-project" class="w-full px-3 py-2 border border-slate-200 rounded-xl bg-white focus:ring-2 focus:ring-teal-500 focus:outline-none"></select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">PIC (Person in Charge) *</label>
+                        <select id="task-pic" class="w-full px-3 py-2 border border-slate-200 rounded-xl bg-white focus:ring-2 focus:ring-teal-500 focus:outline-none"></select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Status Pekerjaan</label>
+                        <select id="task-status" class="w-full px-3 py-2 border border-slate-200 rounded-xl bg-white focus:ring-2 focus:ring-teal-500 focus:outline-none">
+                            <option value="To Do">To Do</option>
+                            <option value="Urgent">Urgent</option>
+                            <option value="On Progress">On Progress</option>
+                            <option value="Pending">Pending</option>
+                            <option value="Under Review">Under Review</option>
+                            <option value="Completed">Completed</option>
+                            <option value="Cancelled">Cancelled</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Prioritas</label>
+                        <select id="task-priority" class="w-full px-3 py-2 border border-slate-200 rounded-xl bg-white focus:ring-2 focus:ring-teal-500 focus:outline-none">
+                            <option value="Critical">Critical</option>
+                            <option value="High">High</option>
+                            <option value="Medium" selected>Medium</option>
+                            <option value="Low">Low</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Tanggal Mulai</label>
+                        <input id="task-start" type="date" class="w-full px-3 py-2 border border-slate-200 rounded-xl focus:ring-2 focus:ring-teal-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Deadline *</label>
+                        <input id="task-deadline" required type="date" class="w-full px-3 py-2 border border-slate-200 rounded-xl focus:ring-2 focus:ring-teal-500 focus:outline-none">
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Deskripsi Pekerjaan</label>
+                        <textarea id="task-desc" rows="2" placeholder="Detail ruang lingkup dan target output..." class="w-full px-3 py-2 border border-slate-200 rounded-xl focus:ring-2 focus:ring-teal-500 focus:outline-none"></textarea>
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Checklist Pekerjaan (pisahkan dengan koma)</label>
+                        <input id="task-checklist" type="text" placeholder="Survey awal, Pengambilan data, Upload laporan PDF" class="w-full px-3 py-2 border border-slate-200 rounded-xl focus:ring-2 focus:ring-teal-500 focus:outline-none">
+                    </div>
+                </div>
+                <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+                    <button type="button" onclick="closeTaskModal()" class="px-4 py-2 text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl">Batal</button>
+                    <button type="submit" class="px-5 py-2 text-xs font-semibold text-white bg-teal-600 hover:bg-teal-700 rounded-xl shadow">Simpan Tugas</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== REPORT UPLOAD / EMAIL MODAL ==================== -->
+    <div id="report-modal" class="fixed inset-0 bg-slate-900/60 z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden fade-in">
+            <div class="px-6 py-4 bg-navy-900 text-white flex justify-between items-center">
+                <h3 class="font-bold text-base"><i class="fa-solid fa-envelope-open-text text-teal-400 mr-2"></i>Upload Laporan / Email Masuk</h3>
+                <button onclick="closeReportModal()" class="text-slate-300 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form onsubmit="saveReport(event)" class="p-6 space-y-3.5 text-sm">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Nama File Dokumen *</label>
+                    <input id="rep-file" required type="text" placeholder="Laporan_Progres_Jan2027.pdf" class="w-full px-3 py-2 border border-slate-200 rounded-xl focus:ring-2 focus:ring-teal-500 focus:outline-none">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Proyek</label>
+                        <select id="rep-project" class="w-full px-3 py-2 border border-slate-200 rounded-xl bg-white"></select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Jenis Laporan</label>
+                        <select id="rep-category" class="w-full px-3 py-2 border border-slate-200 rounded-xl bg-white">
+                            <option value="Progress Mingguan">Progress Mingguan</option>
+                            <option value="Kunjungan Lapangan">Kunjungan Lapangan</option>
+                            <option value="Laporan Keuangan">Laporan Keuangan</option>
+                            <option value="Audit Teknis">Audit Teknis</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Email Pengirim (Auto-identifikasi)</label>
+                    <input id="rep-email" type="email" required value="siti.rahma@projectflow.co.id" class="w-full px-3 py-2 border border-slate-200 rounded-xl focus:ring-2 focus:ring-teal-500 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Metode Pengiriman</label>
+                    <select id="rep-source" class="w-full px-3 py-2 border border-slate-200 rounded-xl bg-white">
+                        <option value="Upload Aplikasi">Upload Langsung di Aplikasi</option>
+                        <option value="Email Perusahaan">Diterima via Email (reports@projectflow.co.id)</option>
+                    </select>
+                </div>
+                <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+                    <button type="button" onclick="closeReportModal()" class="px-4 py-2 text-xs font-semibold text-slate-600 bg-slate-100 rounded-xl">Batal</button>
+                    <button type="submit" class="px-5 py-2 text-xs font-semibold text-white bg-teal-600 hover:bg-teal-700 rounded-xl shadow">Kirim & Kategorikan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== EXPORT MODAL ==================== -->
+    <div id="export-modal" class="fixed inset-0 bg-slate-900/60 z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden fade-in">
+            <div class="px-6 py-4 bg-navy-900 text-white flex justify-between items-center">
+                <h3 class="font-bold text-base"><i class="fa-solid fa-file-export text-teal-400 mr-2"></i>Export & Dokumentasi</h3>
+                <button onclick="closeExportModal()" class="text-slate-300 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="p-6 space-y-3">
+                <button onclick="exportCSV('tasks')" class="w-full flex items-center justify-between p-3.5 rounded-xl border border-slate-200 hover:border-teal-500 hover:bg-teal-50/50 transition">
+                    <div class="flex items-center gap-3 text-left">
+                        <i class="fa-solid fa-file-excel text-emerald-600 text-xl"></i>
+                        <div><p class="text-sm font-semibold text-navy-900">Export Tugas ke Excel (.CSV)</p><p class="text-[11px] text-slate-500">Semua status, PIC, deadline & progres</p></div>
+                    </div>
+                    <i class="fa-solid fa-chevron-right text-slate-400 text-xs"></i>
+                </button>
+                <button onclick="exportCSV('visits')" class="w-full flex items-center justify-between p-3.5 rounded-xl border border-slate-200 hover:border-teal-500 hover:bg-teal-50/50 transition">
+                    <div class="flex items-center gap-3 text-left">
+                        <i class="fa-solid fa-map-location-dot text-teal-600 text-xl"></i>
+                        <div><p class="text-sm font-semibold text-navy-900">Rekap Kunjungan Bulanan (.CSV)</p><p class="text-[11px] text-slate-500">Januari 2027 • Target vs Realisasi</p></div>
+                    </div>
+                    <i class="fa-solid fa-chevron-right text-slate-400 text-xs"></i>
+                </button>
+                <button onclick="exportPDF()" class="w-full flex items-center justify-between p-3.5 rounded-xl border border-slate-200 hover:border-teal-500 hover:bg-teal-50/50 transition">
+                    <div class="flex items-center gap-3 text-left">
+                        <i class="fa-solid fa-file-pdf text-red-500 text-xl"></i>
+                        <div><p class="text-sm font-semibold text-navy-900">Generate Management Report (PDF)</p><p class="text-[11px] text-slate-500">Cetak tampilan dashboard & grafik</p></div>
+                    </div>
+                    <i class="fa-solid fa-chevron-right text-slate-400 text-xs"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== TOAST NOTIFICATION ==================== -->
+    <div id="toast" class="fixed bottom-5 right-5 z-[60] hidden bg-navy-900 text-white px-4 py-3 rounded-xl shadow-xl text-xs font-medium flex items-center gap-2.5 fade-in">
+        <i class="fa-solid fa-circle-check text-teal-400 text-sm"></i>
+        <span id="toast-msg">Aksi berhasil!</span>
+    </div>
+
+    <!-- ==================== APPLICATION LOGIC ==================== -->
+    <script>
+        // ---- STATE & MOCK DATABASE ----
+        const DEFAULT_LOGO = 'Copy of Belajar menerima.png';
+        const state = {
+            companyLogo: localStorage.getItem('pf_company_logo') || DEFAULT_LOGO,
+            currentUser: {
+                name: 'Budi Santoso',
+                email: 'budi.santoso@projectflow.co.id',
+                role: 'Project Manager',
+                position: 'Senior Project Manager',
+                department: 'Operasional & Implementasi',
+                avatar: 'https://ui-avatars.com/api/?name=Budi+Santoso&background=0d9488&color=fff'
+            },
+            currentPage: 'dashboard',
+            searchQuery: '',
+            visitViewMode: 'checklist', // checklist | table | calendar
+            visitMonth: '2027-01',
+            kanbanFilter: { project: 'ALL', pic: 'ALL', priority: 'ALL' },
+            projects: [
+                { id: 'PRJ-01', name: 'Ekspansi Fiber Jabar', client: 'PT Telko Nusantara', progress: 78, status: 'On Track', budget: 'Rp 450 Jt', deadline: '2027-03-30' },
+                { id: 'PRJ-02', name: 'Upgrade Server Data Center', client: 'Bank Mandiri Regional', progress: 62, status: 'On Track', budget: 'Rp 820 Jt', deadline: '2027-02-28' },
+                { id: 'PRJ-03', name: 'Audit K3 & Site Inspection', client: 'Internal Corporate', progress: 45, status: 'At Risk', budget: 'Rp 120 Jt', deadline: '2027-01-31' },
+                { id: 'PRJ-04', name: 'Implementasi ERP Gudang', client: 'PT Logistik Prima', progress: 91, status: 'Finishing', budget: 'Rp 310 Jt', deadline: '2027-01-25' }
+            ],
+            team: [
+                { id: 'USR-01', name: 'Budi Santoso', email: 'budi.santoso@projectflow.co.id', position: 'Senior Project Manager', dept: 'Operasional', role: 'Project Manager', avatar: 'https://ui-avatars.com/api/?name=Budi+Santoso&background=0d9488&color=fff' },
+                { id: 'USR-02', name: 'Siti Rahma', email: 'siti.rahma@projectflow.co.id', position: 'Field Coordinator', dept: 'Lapangan', role: 'Team Leader', avatar: 'https://ui-avatars.com/api/?name=Siti+Rahma&background=1e3a5f&color=fff' },
+                { id: 'USR-03', name: 'Andi Wijaya', email: 'andi.wijaya@projectflow.co.id', position: 'Network Engineer', dept: 'Teknis', role: 'Team Member', avatar: 'https://ui-avatars.com/api/?name=Andi+Wijaya&background=0284c7&color=fff' },
+                { id: 'USR-04', name: 'Dewi Lestari', email: 'dewi.lestari@projectflow.co.id', position: 'QA & Report Analyst', dept: 'Operasional', role: 'Team Member', avatar: 'https://ui-avatars.com/api/?name=Dewi+Lestari&background=7c3aed&color=fff' },
+                { id: 'USR-05', name: 'Rizky Pratama', email: 'rizky.pratama@projectflow.co.id', position: 'IT Infrastructure Lead', dept: 'Teknis', role: 'Super Admin', avatar: 'https://ui-avatars.com/api/?name=Rizky+Pratama&background=0f766e&color=fff' }
+            ],
+            tasks: [
+                {
+                    id: 'TSK-101', title: 'Survey Titik Fiber Optic Sukajadi', project: 'Ekspansi Fiber Jabar', pic: 'Andi Wijaya',
+                    start: '2027-01-01', deadline: '2027-01-05', priority: 'High', status: 'On Progress', progress: 65,
+                    desc: 'Pengecekan tiang eksisting dan jalur galian untuk 12 titik distribusi.',
+                    checklist: [{text:'Izin RT/RW', done:true}, {text:'Ukur jarak kabel', done:true}, {text:'Foto koordinat', done:false}],
+                    comments: 3, attachments: 2, history: ['Dibuat oleh Budi Santoso (1 Jan 2027)']
+                },
+                {
+                    id: 'TSK-102', title: 'Konfigurasi Firewall Core Switch', project: 'Upgrade Server Data Center', pic: 'Rizky Pratama',
+                    start: '2026-12-26', deadline: '2026-12-30', priority: 'Critical', status: 'Urgent', progress: 80,
+                    desc: 'Migrasi rule keamanan lama ke perangkat baru dengan zero downtime.',
+                    checklist: [{text:'Backup config', done:true}, {text:'Testing failover', done:false}],
+                    comments: 5, attachments: 1, history: ['Dipindah ke Urgent oleh Budi Santoso (31 Des 2026)']
+                },
+                {
+                    id: 'TSK-103', title: 'Validasi Laporan K3 Site C', project: 'Audit K3 & Site Inspection', pic: 'Siti Rahma',
+                    start: '2027-01-02', deadline: '2027-01-12', priority: 'Medium', status: 'To Do', progress: 0,
+                    desc: 'Verifikasi kelengkapan APD dan sertifikasi operator di lapangan.',
+                    checklist: [{text:'Cek dokumen K3', done:false}, {text:'Tanda tangan manajer', done:false}],
+                    comments: 1, attachments: 0, history: ['Dibuat oleh Siti Rahma (2 Jan 2027)']
+                },
+                {
+                    id: 'TSK-104', title: 'User Acceptance Test Modul Stok', project: 'Implementasi ERP Gudang', pic: 'Dewi Lestari',
+                    start: '2026-12-20', deadline: '2027-01-03', priority: 'High', status: 'Under Review', progress: 90,
+                    desc: 'Uji coba alur barang masuk/keluar bersama tim gudang klien.',
+                    checklist: [{text:'Test inbound', done:true}, {text:'Test outbound', done:true}, {text:'Sign-off BA', done:false}],
+                    comments: 4, attachments: 3, history: ['Diubah ke Under Review oleh Dewi Lestari (1 Jan 2027)']
+                },
+                {
+                    id: 'TSK-105', title: 'Pengadaan UPS Cadangan 10KVA', project: 'Upgrade Server Data Center', pic: 'Budi Santoso',
+                    start: '2026-12-15', deadline: '2026-12-28', priority: 'Low', status: 'Completed', progress: 100,
+                    desc: 'Pembelian dan serah terima unit UPS ke ruang server.',
+                    checklist: [{text:'PO terbit', done:true}, {text:'Unit diterima', done:true}],
+                    comments: 2, attachments: 2, history: ['Selesai oleh Budi Santoso (27 Des 2026)']
+                },
+                {
+                    id: 'TSK-106', title: 'Koordinasi Vendor Penggalian', project: 'Ekspansi Fiber Jabar', pic: 'Siti Rahma',
+                    start: '2027-01-01', deadline: '2027-01-10', priority: 'Medium', status: 'Pending', progress: 30,
+                    desc: 'Menunggu persetujuan jadwal kerja malam dari Dinas Bina Marga.',
+                    checklist: [{text:'Kirim surat izin', done:true}, {text:'Terima balasan', done:false}],
+                    comments: 2, attachments: 1, history: ['Dipindah ke Pending oleh Siti Rahma (1 Jan 2027)']
+                }
+            ],
+            fieldVisits: [
+                { id: 'VST-01', month: '2027-01', location: 'Site A – Kantor Cabang Dago', address: 'Jl. Ir. H. Juanda No. 120, Bandung', pic: 'Siti Rahma', targetDate: '2027-01-02', actualDate: '2027-01-02', status: 'Visited', notes: 'Jaringan stabil, dokumentasi terlampir.' },
+                { id: 'VST-02', month: '2027-01', location: 'Site B – Gudang Logistik Cimahi', address: 'Jl. Raya Baros No. 45, Cimahi', pic: 'Andi Wijaya', targetDate: '2027-01-04', actualDate: '2027-01-04', status: 'Visited', notes: 'Instalasi rack selesai 100%.' },
+                { id: 'VST-03', month: '2027-01', location: 'Site C – Data Center Soekarno-Hatta', address: 'Jl. Soekarno-Hatta No. 550, Bandung', pic: 'Rizky Pratama', targetDate: '2027-01-08', actualDate: '', status: 'Scheduled', notes: 'Jadwal inspeksi pukul 09.00 WIB.' },
+                { id: 'VST-04', month: '2027-01', location: 'Site D – Tower BTS Lembang', address: 'Jl. Raya Lembang KM 12, Bandung Barat', pic: 'Andi Wijaya', targetDate: '2027-01-14', actualDate: '', status: 'Not Visited', notes: 'Menunggu cuaca cerah.' },
+                { id: 'VST-05', month: '2027-01', location: 'Site E – Kantor Pemasaran Buahbatu', address: 'Jl. Buahbatu No. 211, Bandung', pic: 'Dewi Lestari', targetDate: '2027-01-18', actualDate: '', status: 'Rescheduled', notes: 'Dijadwalkan ulang karena renovasi.' },
+                { id: 'VST-06', month: '2027-01', location: 'Site F – Hub Distribusi Soreang', address: 'Jl. Al-Fathu No. 8, Kab. Bandung', pic: 'Siti Rahma', targetDate: '2027-01-22', actualDate: '', status: 'Not Visited', notes: '' }
+            ],
+            reports: [
+                { id: 'REP-01', file: 'Laporan_Kunjungan_SiteA_Jan2027.pdf', project: 'Audit K3 & Site Inspection', sender: 'Siti Rahma', email: 'siti.rahma@projectflow.co.id', category: 'Kunjungan Lapangan', source: 'Email Perusahaan', date: '2027-01-02', status: 'Verified', size: '2.4 MB' },
+                { id: 'REP-02', file: 'Topologi_Fiber_Sukajadi.pptx', project: 'Ekspansi Fiber Jabar', sender: 'Andi Wijaya', email: 'andi.wijaya@projectflow.co.id', category: 'Audit Teknis', source: 'Upload Aplikasi', date: '2027-01-01', status: 'Pending Review', size: '5.1 MB' },
+                { id: 'REP-03', file: 'UAT_ERP_Gudang_v2.xlsx', project: 'Implementasi ERP Gudang', sender: 'Dewi Lestari', email: 'dewi.lestari@projectflow.co.id', category: 'Progress Mingguan', source: 'Email Perusahaan', date: '2027-01-01', status: 'Verified', size: '840 KB' },
+                { id: 'REP-04', file: 'Dokumentasi_Rack_Cimahi.png', project: 'Upgrade Server Data Center', sender: 'Rizky Pratama', email: 'rizky.pratama@projectflow.co.id', category: 'Kunjungan Lapangan', source: 'Upload Aplikasi', date: '2026-12-30', status: 'Verified', size: '1.9 MB' }
+            ],
+            notifications: [
+                { id: 1, title: 'Tugas Overdue!', msg: 'Konfigurasi Firewall Core Switch melewati deadline (30 Des 2026).', time: '10 menit lalu', type: 'danger', read: false },
+                { id: 2, title: 'Laporan Masuk via Email', msg: 'Siti Rahma mengirim Laporan_Kunjungan_SiteA_Jan2027.pdf', time: '1 jam lalu', type: 'info', read: false },
+                { id: 3, title: 'Pengingat Kunjungan', msg: 'Site C – Data Center dijadwalkan pada 8 Januari 2027.', time: '3 jam lalu', type: 'warning', read: false },
+                { id: 4, title: 'Status Tugas Berubah', msg: 'Dewi Lestari memindahkan UAT Modul Stok ke Under Review.', time: 'Kemarin', type: 'success', read: false }
+            ]
+        };
+
+        let activeCharts = [];
+
+        // ---- HELPERS ----
+        function isOverdue(deadline, status) {
+            if (status === 'Completed' || status === 'Cancelled') return false;
+            return new Date(deadline) < new Date('2027-01-01');
+        }
+        function getPicAvatar(name) {
+            const m = state.team.find(t => t.name === name);
+            return m ? m.avatar : `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=0d9488&color=fff`;
+        }
+        function priorityBadge(p) {
+            const map = {
+                'Critical': 'bg-red-100 text-red-700 border-red-200',
+                'High': 'bg-orange-100 text-orange-700 border-orange-200',
+                'Medium': 'bg-blue-100 text-blue-700 border-blue-200',
+                'Low': 'bg-slate-100 text-slate-600 border-slate-200'
+            };
+            return `<span class="px-2 py-0.5 text-[10px] font-bold rounded-full border ${map[p] || map.Low}">${p}</span>`;
+        }
+        function statusBadge(s) {
+            const map = {
+                'To Do': 'bg-slate-100 text-slate-700',
+                'Urgent': 'bg-red-500 text-white',
+                'On Progress': 'bg-blue-100 text-blue-700',
+                'Pending': 'bg-amber-100 text-amber-700',
+                'Under Review': 'bg-purple-100 text-purple-700',
+                'Completed': 'bg-emerald-100 text-emerald-700',
+                'Cancelled': 'bg-slate-200 text-slate-500'
+            };
+            return `<span class="px-2 py-0.5 text-[10px] font-semibold rounded-full ${map[s] || 'bg-slate-100'}">${s}</span>`;
+        }
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            document.getElementById('toast-msg').textContent = msg;
+            t.classList.remove('hidden');
+            setTimeout(() => t.classList.add('hidden'), 3000);
+        }
+        function destroyCharts() {
+            activeCharts.forEach(c => c.destroy());
+            activeCharts = [];
+        }
+
+        // ---- AUTHENTICATION ----
+        function loginWithSSO(provider) {
+            state.currentUser.email = 'budi.santoso@projectflow.co.id';
+            state.currentUser.role = 'Project Manager';
+            completeLogin(`Berhasil masuk dengan ${provider}`);
+        }
+        function handleManualLogin(e) {
+            e.preventDefault();
+            const email = document.getElementById('login-email').value;
+            const role = document.getElementById('login-role').value;
+            state.currentUser.email = email;
+            state.currentUser.role = role;
+            state.currentUser.name = email.split('@')[0].replace('.', ' ').replace(/\b\w/g, l => l.toUpperCase());
+            state.currentUser.avatar = `https://ui-avatars.com/api/?name=${encodeURIComponent(state.currentUser.name)}&background=0d9488&color=fff`;
+            completeLogin(`Selamat datang, ${state.currentUser.name} (${role})`);
+        }
+        function completeLogin(msg) {
+            document.getElementById('login-screen').classList.add('hidden');
+            document.getElementById('app-shell').classList.remove('hidden');
+            document.getElementById('sidebar-name').textContent = state.currentUser.name;
+            document.getElementById('sidebar-role').textContent = state.currentUser.role;
+            document.getElementById('sidebar-avatar').src = state.currentUser.avatar;
+            renderNotifications();
+            navigate('dashboard');
+            showToast(msg);
+        }
+        function logout() {
+            document.getElementById('app-shell').classList.add('hidden');
+            document.getElementById('login-screen').classList.remove('hidden');
+        }
+
+        // ---- NAVIGATION ----
+        function toggleSidebar(open) {
+            const sb = document.getElementById('sidebar');
+            const bd = document.getElementById('sidebar-backdrop');
+            if (open) {
+                sb.classList.remove('-translate-x-full');
+                bd.classList.remove('hidden');
+            } else {
+                sb.classList.add('-translate-x-full');
+                bd.classList.add('hidden');
+            }
+        }
+        function navigate(page) {
+            state.currentPage = page;
+            toggleSidebar(false);
+            destroyCharts();
+
+            // Update active nav style
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                if (btn.dataset.page === page) {
+                    btn.className = 'nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition font-semibold bg-teal-600 text-white shadow-md';
+                } else {
+                    btn.className = 'nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition font-medium text-slate-300 hover:bg-navy-800 hover:text-white';
+                }
+            });
+
+            const titles = {
+                'dashboard': ['Dashboard Utama', 'Ringkasan aktivitas perusahaan & kunjungan lapangan • Januari 2027'],
+                'my-tasks': ['My Tasks', `Daftar pekerjaan yang ditugaskan kepada ${state.currentUser.name}`],
+                'todo': ['To Do List & Task Management', 'Kelola tugas, prioritas, checklist, dan lampiran proyek'],
+                'kanban': ['Interactive Kanban Board', 'Pindahkan kartu antar status menggunakan drag-and-drop'],
+                'projects': ['Projects Portfolio', 'Daftar proyek aktif, anggaran, dan persentase penyelesaian'],
+                'field-visits': ['Monthly Field Visit Monitoring', 'Checklist kunjungan lokasi, kalender, dan perbandingan target'],
+                'reports': ['Reports & Email Integration', 'Upload dokumen & laporan masuk via email perusahaan'],
+                'analytics': ['Analytics & Performance Report', 'Analisis performa proyek, tim, kunjungan, dan laporan'],
+                'team': ['Team Management', 'Struktur anggota, departemen, dan hak akses (RBAC)'],
+                'settings': ['Settings & Integration', 'Konfigurasi Google Workspace, Microsoft 365 & Email Server']
+            };
+            document.getElementById('page-title').textContent = titles[page][0];
+            document.getElementById('page-subtitle').textContent = titles[page][1];
+
+            const container = document.getElementById('main-content');
+            container.innerHTML = '';
+            const renderers = {
+                'dashboard': renderDashboard,
+                'my-tasks': () => renderTaskList(true),
+                'todo': () => renderTaskList(false),
+                'kanban': renderKanban,
+                'projects': renderProjects,
+                'field-visits': renderFieldVisits,
+                'reports': renderReports,
+                'analytics': renderAnalytics,
+                'team': renderTeam,
+                'settings': renderSettings
+            };
+            renderers[page](container);
+        }
+
+        function handleGlobalSearch(q) {
+            state.searchQuery = q.toLowerCase();
+            if (['todo', 'my-tasks', 'kanban', 'reports'].includes(state.currentPage)) {
+                navigate(state.currentPage);
+            }
+        }
+
+        // ---- 1. DASHBOARD ----
+        function renderDashboard(el) {
+            const total = state.tasks.length;
+            const todo = state.tasks.filter(t => t.status === 'To Do').length;
+            const prog = state.tasks.filter(t => t.status === 'On Progress').length;
+            const comp = state.tasks.filter(t => t.status === 'Completed').length;
+            const urg = state.tasks.filter(t => t.status === 'Urgent').length;
+            const over = state.tasks.filter(t => isOverdue(t.deadline, t.status)).length;
+            const visited = state.fieldVisits.filter(v => v.status === 'Visited').length;
+            const avgProj = Math.round(state.projects.reduce((a, b) => a + b.progress, 0) / state.projects.length);
+
+            el.innerHTML = `
+            <div class="space-y-6 fade-in">
+                <!-- KPI Cards -->
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
+                    ${kpiCard('Total Tugas', total, 'fa-list-check', 'navy', 'Semua proyek aktif')}
+                    ${kpiCard('To Do', todo, 'fa-clock', 'slate', 'Belum dikerjakan')}
+                    ${kpiCard('On Progress', prog, 'fa-spinner', 'blue', 'Sedang berjalan')}
+                    ${kpiCard('Completed', comp, 'fa-circle-check', 'emerald', 'Sudah selesai')}
+                    ${kpiCard('Tugas Urgent', urg, 'fa-fire', 'red', 'Perlu aksi segera')}
+                    ${kpiCard('Overdue', over, 'fa-triangle-exclamation', 'amber', 'Melewati deadline')}
+                    ${kpiCard('Lokasi Dikunjungi', `${visited}/${state.fieldVisits.length}`, 'fa-location-dot', 'teal', 'Bulan Januari 2027')}
+                    ${kpiCard('Penyelesaian Proyek', `${avgProj}%`, 'fa-chart-line', 'indigo', 'Rata-rata portofolio')}
+                </div>
+
+                <!-- Project Progress Bars -->
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="font-bold text-navy-900 text-sm">Progress Penyelesaian Proyek</h3>
+                        <button onclick="navigate('projects')" class="text-xs font-semibold text-teal-600 hover:underline">Lihat semua →</button>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        ${state.projects.map(p => `
+                            <div class="p-3 rounded-xl bg-slate-50 border border-slate-100">
+                                <div class="flex justify-between text-xs font-semibold mb-1.5">
+                                    <span class="text-navy-900">${p.name}</span>
+                                    <span class="text-teal-700">${p.progress}%</span>
+                                </div>
+                                <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+                                    <div class="h-full rounded-full ${p.progress >= 75 ? 'bg-teal-500' : p.progress >= 50 ? 'bg-blue-500' : 'bg-amber-500'}" style="width:${p.progress}%"></div>
+                                </div>
+                                <p class="text-[10px] text-slate-500 mt-1.5">${p.client} • Deadline: ${p.deadline}</p>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+
+                <!-- Charts Grid -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                    <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+                        <h3 class="font-bold text-navy-900 text-sm mb-3">Status Pekerjaan</h3>
+                        <div class="h-56 relative"><canvas id="chart-status"></canvas></div>
+                    </div>
+                    <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 lg:col-span-2">
+                        <h3 class="font-bold text-navy-900 text-sm mb-3">Produktivitas Anggota Tim</h3>
+                        <div class="h-56 relative"><canvas id="chart-team"></canvas></div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                    <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+                        <h3 class="font-bold text-navy-900 text-sm mb-3">Target vs Realisasi Kunjungan Bulanan</h3>
+                        <div class="h-56 relative"><canvas id="chart-visit-compare"></canvas></div>
+                    </div>
+                    <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+                        <h3 class="font-bold text-navy-900 text-sm mb-3">Tren Penyelesaian Pekerjaan Bulanan</h3>
+                        <div class="h-56 relative"><canvas id="chart-trend"></canvas></div>
+                    </div>
+                </div>
+
+                <!-- Recent Activities -->
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+                    <h3 class="font-bold text-navy-900 text-sm mb-3">Aktivitas Terbaru Tim</h3>
+                    <div class="divide-y divide-slate-100 text-xs">
+                        ${state.notifications.map(n => `
+                            <div class="py-2.5 flex items-start gap-3">
+                                <span class="w-2 h-2 rounded-full mt-1.5 ${n.type === 'danger' ? 'bg-red-500' : n.type === 'warning' ? 'bg-amber-500' : n.type === 'success' ? 'bg-emerald-500' : 'bg-teal-500'}"></span>
+                                <div class="flex-1">
+                                    <p class="font-semibold text-navy-900">${n.title}</p>
+                                    <p class="text-slate-500">${n.msg}</p>
+                                </div>
+                                <span class="text-[10px] text-slate-400 whitespace-nowrap">${n.time}</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            </div>`;
+
+            // Render Charts
+            activeCharts.push(new Chart(document.getElementById('chart-status'), {
+                type: 'doughnut',
+                data: {
+                    labels: ['To Do', 'Urgent', 'On Progress', 'Pending', 'Review', 'Completed'],
+                    datasets: [{
+                        data: [todo, urg, prog, 1, 1, comp],
+                        backgroundColor: ['#94a3b8', '#ef4444', '#3b82f6', '#f59e0b', '#8b5cf6', '#10b981'],
+                        borderWidth: 0
+                    }]
+                },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 10 } } } } }
+            }));
+
+            activeCharts.push(new Chart(document.getElementById('chart-team'), {
+                type: 'bar',
+                data: {
+                    labels: state.team.map(t => t.name.split(' ')[0]),
+                    datasets: [
+                        { label: 'Tugas Selesai', data: [8, 6, 5, 7, 4], backgroundColor: '#0d9488', borderRadius: 6 },
+                        { label: 'Sedang Berjalan', data: [2, 3, 2, 1, 2], backgroundColor: '#1e3a5f', borderRadius: 6 }
+                    ]
+                },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'top', labels: { boxWidth: 10 } } }, scales: { y: { beginAtZero: true } } }
+            }));
+
+            activeCharts.push(new Chart(document.getElementById('chart-visit-compare'), {
+                type: 'bar',
+                data: {
+                    labels: ['Sep', 'Okt', 'Nov', 'Des', 'Jan 27'],
+                    datasets: [
+                        { label: 'Target', data: [12, 15, 14, 16, 6], backgroundColor: '#cbd5e1', borderRadius: 5 },
+                        { label: 'Realisasi', data: [11, 14, 13, 15, 2], backgroundColor: '#0d9488', borderRadius: 5 }
+                    ]
+                },
+                options: { responsive: true, maintainAspectRatio: false }
+            }));
+
+            activeCharts.push(new Chart(document.getElementById('chart-trend'), {
+                type: 'line',
+                data: {
+                    labels: ['Sep', 'Okt', 'Nov', 'Des', 'Jan 27'],
+                    datasets: [{
+                        label: 'Tugas Selesai',
+                        data: [18, 24, 29, 34, 21],
+                        borderColor: '#1e3a5f',
+                        backgroundColor: 'rgba(13, 148, 136, 0.15)',
+                        fill: true,
+                        tension: 0.35
+                    }]
+                },
+                options: { responsive: true, maintainAspectRatio: false }
+            }));
+        }
+
+        function kpiCard(label, val, icon, color, sub) {
+            const colors = {
+                navy: 'bg-navy-50 text-navy-800', slate: 'bg-slate-100 text-slate-600',
+                blue: 'bg-blue-50 text-blue-600', emerald: 'bg-emerald-50 text-emerald-600',
+                red: 'bg-red-50 text-red-600', amber: 'bg-amber-50 text-amber-600',
+                teal: 'bg-teal-50 text-teal-600', indigo: 'bg-indigo-50 text-indigo-600'
+            };
+            return `
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex items-start justify-between">
+                <div>
+                    <p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">${label}</p>
+                    <p class="text-2xl font-extrabold text-navy-900 mt-1">${val}</p>
+                    <p class="text-[10px] text-slate-400 mt-0.5">${sub}</p>
+                </div>
+                <div class="w-10 h-10 rounded-xl flex items-center justify-center ${colors[color]}">
+                    <i class="fa-solid ${icon}"></i>
+                </div>
+            </div>`;
+        }
+
+        // ---- 2. TASK LIST & MY TASKS ----
+        function renderTaskList(onlyMine) {
+            const el = document.getElementById('main-content');
+            let list = [...state.tasks];
+            if (onlyMine) list = list.filter(t => t.pic === state.currentUser.name);
+            if (state.searchQuery) list = list.filter(t => t.title.toLowerCase().includes(state.searchQuery) || t.project.toLowerCase().includes(state.searchQuery));
+
+            el.innerHTML = `
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden fade-in">
+                <div class="p-4 border-b border-slate-200 flex flex-wrap gap-3 justify-between items-center">
+                    <div class="text-sm font-bold text-navy-900">${list.length} Tugas Ditemukan</div>
+                    <button onclick="openTaskModal()" class="px-3.5 py-2 text-xs font-semibold bg-teal-600 text-white rounded-xl hover:bg-teal-700 transition">
+                        <i class="fa-solid fa-plus mr-1"></i> Tambah Tugas
+                    </button>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs">
+                        <thead class="bg-slate-50 text-slate-500 uppercase text-[10px] border-b border-slate-200">
+                            <tr>
+                                <th class="px-4 py-3">Tugas & Proyek</th>
+                                <th class="px-4 py-3">PIC</th>
+                                <th class="px-4 py-3">Prioritas</th>
+                                <th class="px-4 py-3">Status</th>
+                                <th class="px-4 py-3">Deadline</th>
+                                <th class="px-4 py-3">Progres</th>
+                                <th class="px-4 py-3 text-right">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100">
+                            ${list.map(t => {
+                                const over = isOverdue(t.deadline, t.status);
+                                const doneCnt = t.checklist.filter(c => c.done).length;
+                                return `
+                                <tr class="hover:bg-slate-50 transition">
+                                    <td class="px-4 py-3">
+                                        <div class="font-bold text-navy-900 flex items-center gap-1.5">
+                                            ${t.title}
+                                            ${over ? '<span class="px-1.5 py-0.5 text-[9px] bg-red-600 text-white rounded font-bold">OVERDUE</span>' : ''}
+                                        </div>
+                                        <div class="text-[11px] text-slate-500">${t.project} • Checklist ${doneCnt}/${t.checklist.length}</div>
+                                    </td>
+                                    <td class="px-4 py-3">
+                                        <div class="flex items-center gap-2">
+                                            <img src="${getPicAvatar(t.pic)}" class="w-6 h-6 rounded-full">
+                                            <span>${t.pic}</span>
+                                        </div>
+                                    </td>
+                                    <td class="px-4 py-3">${priorityBadge(t.priority)}</td>
+                                    <td class="px-4 py-3">${statusBadge(t.status)}</td>
+                                    <td class="px-4 py-3 ${over ? 'text-red-600 font-bold' : 'text-slate-600'}">${t.deadline}</td>
+                                    <td class="px-4 py-3 w-32">
+                                        <div class="flex items-center gap-2">
+                                            <div class="flex-1 h-2 bg-slate-200 rounded-full overflow-hidden">
+                                                <div class="h-full bg-teal-500" style="width:${t.progress}%"></div>
+                                            </div>
+                                            <span class="font-semibold text-[10px]">${t.progress}%</span>
+                                        </div>
+                                    </td>
+                                    <td class="px-4 py-3 text-right whitespace-nowrap">
+                                        <button onclick="openTaskModal('${t.id}')" class="p-1.5 text-slate-500 hover:text-teal-600" title="Edit"><i class="fa-solid fa-pen-to-square"></i></button>
+                                        <button onclick="deleteTask('${t.id}')" class="p-1.5 text-slate-500 hover:text-red-600" title="Hapus"><i class="fa-solid fa-trash"></i></button>
+                                    </td>
+                                </tr>`;
+                            }).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            </div>`;
+        }
+
+        // ---- 3. INTERACTIVE KANBAN BOARD (DRAG & DROP) ----
+        function renderKanban(el) {
+            const cols = ['To Do', 'Urgent', 'On Progress', 'Pending', 'Under Review', 'Completed'];
+            const filtered = state.tasks.filter(t => {
+                if (state.kanbanFilter.project !== 'ALL' && t.project !== state.kanbanFilter.project) return false;
+                if (state.kanbanFilter.pic !== 'ALL' && t.pic !== state.kanbanFilter.pic) return false;
+                if (state.kanbanFilter.priority !== 'ALL' && t.priority !== state.kanbanFilter.priority) return false;
+                if (state.searchQuery && !t.title.toLowerCase().includes(state.searchQuery)) return false;
+                return true;
+            });
+
+            el.innerHTML = `
+            <div class="space-y-4 fade-in">
+                <!-- Filters -->
+                <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-slate-200 flex flex-wrap gap-2.5 items-center text-xs">
+                    <span class="font-bold text-navy-900 mr-1"><i class="fa-solid fa-filter text-teal-600 mr-1"></i> Filter:</span>
+                    <select onchange="state.kanbanFilter.project=this.value; navigate('kanban')" class="px-2.5 py-1.5 border border-slate-200 rounded-lg bg-slate-50">
+                        <option value="ALL">Semua Proyek</option>
+                        ${state.projects.map(p => `<option value="${p.name}" ${state.kanbanFilter.project===p.name?'selected':''}>${p.name}</option>`).join('')}
+                    </select>
+                    <select onchange="state.kanbanFilter.pic=this.value; navigate('kanban')" class="px-2.5 py-1.5 border border-slate-200 rounded-lg bg-slate-50">
+                        <option value="ALL">Semua PIC</option>
+                        ${state.team.map(t => `<option value="${t.name}" ${state.kanbanFilter.pic===t.name?'selected':''}>${t.name}</option>`).join('')}
+                    </select>
+                    <select onchange="state.kanbanFilter.priority=this.value; navigate('kanban')" class="px-2.5 py-1.5 border border-slate-200 rounded-lg bg-slate-50">
+                        <option value="ALL">Semua Prioritas</option>
+                        ${['Critical','High','Medium','Low'].map(p => `<option value="${p}" ${state.kanbanFilter.priority===p?'selected':''}>${p}</option>`).join('')}
+                    </select>
+                    <span class="ml-auto text-[11px] text-slate-400 hidden sm:inline"><i class="fa-solid fa-hand-pointer mr-1"></i> Geser (drag & drop) kartu ke kolom lain</span>
+                </div>
+
+                <!-- Kanban Columns -->
+                <div class="flex gap-4 overflow-x-auto pb-4">
+                    ${cols.map(col => {
+                        const items = filtered.filter(t => t.status === col);
+                        const headerColor = col === 'Urgent' ? 'border-red-500 text-red-700' : col === 'Completed' ? 'border-emerald-500 text-emerald-700' : col === 'On Progress' ? 'border-blue-500 text-blue-700' : 'border-navy-700 text-navy-900';
+                        return `
+                        <div class="kanban-col w-72 flex-shrink-0 bg-slate-100/90 rounded-2xl p-3 border border-slate-200 flex flex-col"
+                             ondragover="event.preventDefault(); this.classList.add('drag-over');"
+                             ondragleave="this.classList.remove('drag-over');"
+                             ondrop="handleDrop(event, '${col}', this)">
+                            <div class="flex items-center justify-between mb-3 px-1 pb-2 border-b-2 ${headerColor}">
+                                <h4 class="font-bold text-xs uppercase tracking-wider">${col}</h4>
+                                <span class="px-2 py-0.5 text-[10px] font-bold bg-white rounded-full shadow-sm">${items.length}</span>
+                            </div>
+                            <div class="space-y-3 flex-1">
+                                ${items.map(t => {
+                                    const over = isOverdue(t.deadline, t.status);
+                                    const doneCnt = t.checklist.filter(c => c.done).length;
+                                    return `
+                                    <div draggable="true" ondragstart="event.dataTransfer.setData('text/plain', '${t.id}')"
+                                         onclick="openTaskModal('${t.id}')"
+                                         class="kanban-card bg-white rounded-xl p-3.5 shadow-sm border border-slate-200 hover:shadow-md space-y-2.5">
+                                        <div class="flex justify-between items-start gap-2">
+                                            ${priorityBadge(t.priority)}
+                                            ${over ? '<span class="px-1.5 py-0.5 text-[9px] bg-red-600 text-white rounded font-bold">OVERDUE</span>' : ''}
+                                        </div>
+                                        <div>
+                                            <h5 class="text-xs font-bold text-navy-900 leading-snug">${t.title}</h5>
+                                            <p class="text-[10px] text-teal-700 font-medium mt-0.5">${t.project}</p>
+                                        </div>
+                                        <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                                            <div class="h-full bg-teal-500" style="width:${t.progress}%"></div>
+                                        </div>
+                                        <div class="flex items-center justify-between text-[10px] text-slate-500">
+                                            <div class="flex items-center gap-1.5">
+                                                <img src="${getPicAvatar(t.pic)}" class="w-5 h-5 rounded-full">
+                                                <span class="truncate max-w-[90px]">${t.pic}</span>
+                                            </div>
+                                            <span class="${over?'text-red-600 font-bold':''}"><i class="fa-regular fa-calendar mr-1"></i>${t.deadline.slice(5)}</span>
+                                        </div>
+                                        <div class="flex items-center justify-between pt-2 border-t border-slate-100 text-[10px] text-slate-400">
+                                            <span><i class="fa-solid fa-square-check mr-1"></i>${doneCnt}/${t.checklist.length}</span>
+                                            <div class="flex gap-2">
+                                                <span><i class="fa-solid fa-paperclip mr-0.5"></i>${t.attachments}</span>
+                                                <span><i class="fa-regular fa-comment mr-0.5"></i>${t.comments}</span>
+                                            </div>
+                                        </div>
+                                    </div>`;
+                                }).join('')}
+                            </div>
+                        </div>`;
+                    }).join('')}
+                </div>
+            </div>`;
+        }
+
+        function handleDrop(e, newStatus, colEl) {
+            e.preventDefault();
+            colEl.classList.remove('drag-over');
+            const taskId = e.dataTransfer.getData('text/plain');
+            const task = state.tasks.find(t => t.id === taskId);
+            if (!task || task.status === newStatus) return;
+
+            const oldStatus = task.status;
+            task.status = newStatus;
+            if (newStatus === 'Completed') task.progress = 100;
+            const now = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+            task.history.unshift(`${state.currentUser.name} memindahkan dari ${oldStatus} ke ${newStatus} (${now})`);
+
+            state.notifications.unshift({
+                id: Date.now(), title: 'Perubahan Status Kanban',
+                msg: `"${task.title}" dipindahkan ke ${newStatus} oleh ${state.currentUser.name}.`,
+                time: 'Baru saja', type: 'info', read: false
+            });
+            renderNotifications();
+            navigate('kanban');
+            showToast(`Status diubah ke ${newStatus}`);
+        }
+
+        // ---- 4. PROJECTS ----
+        function renderProjects(el) {
+            el.innerHTML = `
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 fade-in">
+                ${state.projects.map(p => `
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <span class="text-[10px] font-bold text-teal-600 uppercase">${p.id}</span>
+                            <h3 class="text-base font-bold text-navy-900">${p.name}</h3>
+                            <p class="text-xs text-slate-500">${p.client}</p>
+                        </div>
+                        <span class="px-2.5 py-1 text-[10px] font-bold rounded-full ${p.status==='At Risk'?'bg-red-100 text-red-700':'bg-teal-50 text-teal-700'}">${p.status}</span>
+                    </div>
+                    <div>
+                        <div class="flex justify-between text-xs font-semibold mb-1">
+                            <span>Progres Proyek</span><span>${p.progress}%</span>
+                        </div>
+                        <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                            <div class="h-full bg-teal-600 rounded-full" style="width:${p.progress}%"></div>
+                        </div>
+                    </div>
+                    <div class="flex justify-between text-xs text-slate-500 pt-2 border-t border-slate-100">
+                        <span><i class="fa-solid fa-wallet mr-1"></i>${p.budget}</span>
+                        <span><i class="fa-regular fa-calendar mr-1"></i>Deadline: ${p.deadline}</span>
+                    </div>
+                </div>`).join('')}
+            </div>`;
+        }
+
+        // ---- 5. MONTHLY FIELD VISIT MONITORING ----
+        function renderFieldVisits(el) {
+            const total = state.fieldVisits.length;
+            const visited = state.fieldVisits.filter(v => v.status === 'Visited').length;
+            const unvisited = total - visited;
+            const pct = Math.round((visited / total) * 100);
+
+            el.innerHTML = `
+            <div class="space-y-5 fade-in">
+                <!-- Summary Cards -->
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+                    ${kpiCard('Target Kunjungan', total, 'fa-bullseye', 'navy', 'Januari 2027')}
+                    ${kpiCard('Sudah Dikunjungi', visited, 'fa-square-check', 'emerald', 'Terverifikasi')}
+                    ${kpiCard('Belum Dikunjungi', unvisited, 'fa-clock', 'amber', 'Perlu dijadwalkan')}
+                    ${kpiCard('Realisasi', `${pct}%`, 'fa-chart-pie', 'teal', 'Target vs Aktual')}
+                </div>
+
+                <!-- View Switcher -->
+                <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex flex-wrap justify-between items-center gap-3">
+                    <div>
+                        <h3 class="font-bold text-navy-900 text-sm">JANUARY 2027 – Field Visit Checklist</h3>
+                        <p class="text-[11px] text-slate-500">Centang lokasi ketika kunjungan lapangan telah selesai</p>
+                    </div>
+                    <div class="flex bg-slate-100 p-1 rounded-xl text-xs font-semibold">
+                        <button onclick="state.visitViewMode='checklist'; navigate('field-visits')" class="px-3 py-1.5 rounded-lg ${state.visitViewMode==='checklist'?'bg-white text-navy-900 shadow-sm':'text-slate-500'}">Checklist</button>
+                        <button onclick="state.visitViewMode='table'; navigate('field-visits')" class="px-3 py-1.5 rounded-lg ${state.visitViewMode==='table'?'bg-white text-navy-900 shadow-sm':'text-slate-500'}">Tabel</button>
+                        <button onclick="state.visitViewMode='calendar'; navigate('field-visits')" class="px-3 py-1.5 rounded-lg ${state.visitViewMode==='calendar'?'bg-white text-navy-900 shadow-sm':'text-slate-500'}">Kalender</button>
+                    </div>
+                </div>
+
+                ${state.visitViewMode === 'checklist' ? `
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    ${state.fieldVisits.map(v => {
+                        const checked = v.status === 'Visited';
+                        return `
+                        <div class="bg-white rounded-2xl p-4 shadow-sm border ${checked?'border-teal-300 bg-teal-50/30':'border-slate-200'} flex items-start gap-3">
+                            <input type="checkbox" ${checked?'checked':''} onchange="toggleVisit('${v.id}', this.checked)" class="w-5 h-5 mt-0.5 accent-teal-600 rounded cursor-pointer">
+                            <div class="flex-1 min-w-0">
+                                <div class="flex justify-between items-start gap-2">
+                                    <h4 class="text-sm font-bold ${checked?'text-teal-800 line-through':'text-navy-900'}">${v.location}</h4>
+                                    <span class="px-2 py-0.5 text-[10px] font-bold rounded-full ${checked?'bg-emerald-100 text-emerald-700':v.status==='Scheduled'?'bg-blue-100 text-blue-700':v.status==='Rescheduled'?'bg-amber-100 text-amber-700':'bg-slate-100 text-slate-600'}">${v.status}</span>
+                                </div>
+                                <p class="text-[11px] text-slate-500 mt-0.5"><i class="fa-solid fa-location-dot mr-1 text-teal-600"></i>${v.address}</p>
+                                <div class="flex flex-wrap gap-3 text-[11px] text-slate-600 mt-2">
+                                    <span><i class="fa-solid fa-user mr-1"></i>${v.pic}</span>
+                                    <span><i class="fa-regular fa-calendar mr-1"></i>Target: ${v.targetDate}</span>
+                                    ${v.actualDate ? `<span class="text-emerald-700 font-semibold"><i class="fa-solid fa-check mr-1"></i>Aktual: ${v.actualDate}</span>` : ''}
+                                </div>
+                                ${v.notes ? `<p class="text-[11px] text-slate-500 italic mt-2 bg-white/70 p-2 rounded-lg border border-slate-100">"${v.notes}"</p>` : ''}
+                            </div>
+                        </div>`;
+                    }).join('')}
+                </div>` : state.visitViewMode === 'table' ? `
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-x-auto">
+                    <table class="w-full text-left text-xs">
+                        <thead class="bg-slate-50 text-slate-500 uppercase text-[10px] border-b border-slate-200">
+                            <tr><th class="px-4 py-3">Lokasi</th><th class="px-4 py-3">PIC</th><th class="px-4 py-3">Target</th><th class="px-4 py-3">Aktual</th><th class="px-4 py-3">Status</th></tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100">
+                            ${state.fieldVisits.map(v => `
+                            <tr class="hover:bg-slate-50">
+                                <td class="px-4 py-3"><div class="font-bold text-navy-900">${v.location}</div><div class="text-[10px] text-slate-500">${v.address}</div></td>
+                                <td class="px-4 py-3">${v.pic}</td>
+                                <td class="px-4 py-3">${v.targetDate}</td>
+                                <td class="px-4 py-3">${v.actualDate || '-'}</td>
+                                <td class="px-4 py-3 font-semibold">${v.status}</td>
+                            </tr>`).join('')}
+                        </tbody>
+                    </table>
+                </div>` : `
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+                    <div class="grid grid-cols-7 gap-2 text-center text-[11px] font-bold text-slate-500 mb-2">
+                        <div>Min</div><div>Sen</div><div>Sel</div><div>Rab</div><div>Kam</div><div>Jum</div><div>Sab</div>
+                    </div>
+                    <div class="grid grid-cols-7 gap-2">
+                        ${Array.from({length: 31}, (_, i) => {
+                            const day = String(i+1).padStart(2,'0');
+                            const dateStr = `2027-01-${day}`;
+                            const hits = state.fieldVisits.filter(v => v.targetDate === dateStr);
+                            return `
+                            <div class="min-h-[68px] p-1.5 rounded-xl border ${hits.length?'border-teal-300 bg-teal-50/40':'border-slate-100 bg-slate-50/40'} text-left">
+                                <span class="text-[10px] font-bold text-slate-500">${i+1}</span>
+                                ${hits.map(h => `<div class="mt-1 px-1 py-0.5 text-[9px] font-semibold rounded truncate ${h.status==='Visited'?'bg-emerald-500 text-white':'bg-navy-800 text-white'}" title="${h.location}">${h.location.split('–')[0]}</div>`).join('')}
+                            </div>`;
+                        }).join('')}
+                    </div>
+                </div>`}
+            </div>`;
+        }
+
+        function toggleVisit(id, isChecked) {
+            const v = state.fieldVisits.find(x => x.id === id);
+            if (!v) return;
+            v.status = isChecked ? 'Visited' : 'Not Visited';
+            v.actualDate = isChecked ? '2027-01-01' : '';
+            navigate('field-visits');
+            showToast(`${v.location} ditandai sebagai ${v.status}`);
+        }
+
+        // ---- 6. REPORTS & EMAIL INTEGRATION ----
+        function renderReports(el) {
+            el.innerHTML = `
+            <div class="space-y-4 fade-in">
+                <div class="bg-gradient-to-r from-navy-900 to-navy-800 text-white rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4 shadow-md">
+                    <div>
+                        <span class="px-2 py-0.5 bg-teal-500/20 text-teal-300 text-[10px] font-bold rounded-full border border-teal-400/30">EMAIL INTEGRATION ACTIVE</span>
+                        <h3 class="text-base font-bold mt-2">Inbox Laporan: reports@projectflow.co.id</h3>
+                        <p class="text-xs text-slate-300 mt-0.5">Lampiran PDF, DOCX, XLSX, PPTX, JPG, PNG dikategorikan otomatis berdasarkan email pengirim.</p>
+                    </div>
+                    <button onclick="openReportModal()" class="px-4 py-2.5 bg-teal-500 hover:bg-teal-600 text-white text-xs font-bold rounded-xl shadow transition">
+                        <i class="fa-solid fa-cloud-arrow-up mr-1.5"></i> Upload / Simulasi Email Masuk
+                    </button>
+                </div>
+
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-x-auto">
+                    <table class="w-full text-left text-xs">
+                        <thead class="bg-slate-50 text-slate-500 uppercase text-[10px] border-b border-slate-200">
+                            <tr>
+                                <th class="px-4 py-3">Nama File</th>
+                                <th class="px-4 py-3">Proyek & Kategori</th>
+                                <th class="px-4 py-3">Pengirim</th>
+                                <th class="px-4 py-3">Sumber</th>
+                                <th class="px-4 py-3">Tanggal</th>
+                                <th class="px-4 py-3">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100">
+                            ${state.reports.map(r => `
+                            <tr class="hover:bg-slate-50">
+                                <td class="px-4 py-3 font-semibold text-navy-900"><i class="fa-regular fa-file-lines text-teal-600 mr-2"></i>${r.file}<span class="block text-[10px] text-slate-400 font-normal ml-5">${r.size}</span></td>
+                                <td class="px-4 py-3"><div>${r.project}</div><div class="text-[10px] text-slate-500">${r.category}</div></td>
+                                <td class="px-4 py-3"><div>${r.sender}</div><div class="text-[10px] text-slate-400">${r.email}</div></td>
+                                <td class="px-4 py-3"><span class="px-2 py-0.5 text-[10px] rounded-full ${r.source==='Email Perusahaan'?'bg-blue-50 text-blue-700':'bg-slate-100 text-slate-700'}">${r.source}</span></td>
+                                <td class="px-4 py-3 text-slate-500">${r.date}</td>
+                                <td class="px-4 py-3"><span class="px-2 py-0.5 text-[10px] font-bold rounded-full ${r.status==='Verified'?'bg-emerald-100 text-emerald-700':'bg-amber-100 text-amber-700'}">${r.status}</span></td>
+                            </tr>`).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            </div>`;
+        }
+
+        // ---- 7. ANALYTICS ----
+        function renderAnalytics(el) {
+            el.innerHTML = `
+            <div class="space-y-5 fade-in">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                    <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+                        <h3 class="font-bold text-navy-900 text-sm mb-3">Stacked Performance Per Proyek</h3>
+                        <div class="h-64 relative"><canvas id="an-stacked"></canvas></div>
+                    </div>
+                    <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+                        <h3 class="font-bold text-navy-900 text-sm mb-3">Tren Laporan Masuk Bulanan</h3>
+                        <div class="h-64 relative"><canvas id="an-reports"></canvas></div>
+                    </div>
+                </div>
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 flex flex-wrap justify-between items-center gap-3">
+                    <div>
+                        <h3 class="font-bold text-navy-900 text-sm">Siap untuk Laporan Manajemen?</h3>
+                        <p class="text-xs text-slate-500">Unduh ringkasan performa proyek, tim, dan kunjungan lapangan.</p>
+                    </div>
+                    <button onclick="openExportModal()" class="px-4 py-2 bg-navy-900 text-white text-xs font-semibold rounded-xl hover:bg-navy-800">
+                        <i class="fa-solid fa-download mr-1.5"></i> Buka Menu Export
+                    </button>
+                </div>
+            </div>`;
+
+            activeCharts.push(new Chart(document.getElementById('an-stacked'), {
+                type: 'bar',
+                data: {
+                    labels: state.projects.map(p => p.name.split(' ').slice(0,2).join(' ')),
+                    datasets: [
+                        { label: 'Selesai', data: [12, 8, 5, 14], backgroundColor: '#0d9488' },
+                        { label: 'Proses', data: [4, 6, 4, 2], backgroundColor: '#1e3a5f' },
+                        { label: 'Overdue', data: [1, 1, 3, 0], backgroundColor: '#ef4444' }
+                    ]
+                },
+                options: { responsive: true, maintainAspectRatio: false, scales: { x: { stacked: true }, y: { stacked: true } } }
+            }));
+
+            activeCharts.push(new Chart(document.getElementById('an-reports'), {
+                type: 'line',
+                data: {
+                    labels: ['Agu', 'Sep', 'Okt', 'Nov', 'Des', 'Jan 27'],
+                    datasets: [{ label: 'Laporan Masuk', data: [14, 19, 22, 27, 31, 18], borderColor: '#0d9488', backgroundColor: 'rgba(13,148,136,0.12)', fill: true, tension: 0.3 }]
+                },
+                options: { responsive: true, maintainAspectRatio: false }
+            }));
+        }
+
+        // ---- 8. TEAM MANAGEMENT ----
+        function renderTeam(el) {
+            el.innerHTML = `
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 fade-in">
+                ${state.team.map(t => `
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 flex items-center gap-4">
+                    <img src="${t.avatar}" class="w-14 h-14 rounded-full border-2 border-teal-500">
+                    <div class="min-w-0">
+                        <h4 class="font-bold text-navy-900 text-sm truncate">${t.name}</h4>
+                        <p class="text-xs text-slate-600 truncate">${t.position}</p>
+                        <p class="text-[10px] text-slate-400 truncate">${t.email}</p>
+                        <span class="inline-block mt-1.5 px-2 py-0.5 text-[10px] font-bold rounded-full bg-teal-50 text-teal-700 border border-teal-200">${t.role}</span>
+                    </div>
+                </div>`).join('')}
+            </div>`;
+        }
+
+        // ---- 9. SETTINGS ----
+        function renderSettings(el) {
+            const isAdmin = state.currentUser.role === 'Super Admin';
+            el.innerHTML = `
+            <div class="max-w-2xl space-y-4 fade-in">
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-4">
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+                        <h3 class="font-bold text-navy-900 text-sm">Logo & Branding Perusahaan</h3>
+                        <span class="px-2 py-0.5 text-[10px] font-bold rounded-full ${isAdmin ? 'bg-teal-50 text-teal-700 border border-teal-200' : 'bg-slate-100 text-slate-500'}">
+                            ${isAdmin ? 'Akses Super Admin' : 'Hanya Super Admin'}
+                        </span>
+                    </div>
+                    <div class="flex flex-col sm:flex-row items-center gap-4">
+                        <div class="w-48 h-20 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-center p-2">
+                            <img id="settings-logo-preview" src="${state.companyLogo}" alt="Company Logo" class="max-h-full max-w-full object-contain">
+                        </div>
+                        <div class="flex-1 text-xs space-y-2 text-center sm:text-left">
+                            ${isAdmin ? `
+                                <p class="text-slate-600">Unggah file gambar logo perusahaan (PNG, JPG, SVG, WebP). Logo akan otomatis diperbarui di halaman Login & Sidebar.</p>
+                                <div class="flex flex-wrap gap-2 justify-center sm:justify-start">
+                                    <label class="cursor-pointer inline-flex items-center gap-1.5 px-3.5 py-2 bg-teal-600 hover:bg-teal-700 text-white font-semibold rounded-xl shadow-sm transition">
+                                        <i class="fa-solid fa-upload"></i> Upload Logo Baru
+                                        <input type="file" accept="image/*" class="hidden" onchange="handleLogoUpload(event)">
+                                    </label>
+                                    <button type="button" onclick="resetCompanyLogo()" class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl transition">
+                                        <i class="fa-solid fa-rotate-left"></i> Reset Default
+                                    </button>
+                                </div>
+                            ` : `
+                                <p class="text-slate-500"><i class="fa-solid fa-lock mr-1.5 text-slate-400"></i>Hanya pengguna dengan role <strong>Super Admin</strong> yang dapat mengunggah atau mengubah tampilan logo perusahaan.</p>
+                            `}
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-4">
+                    <h3 class="font-bold text-navy-900 text-sm border-b border-slate-100 pb-2">Integrasi Akun Perusahaan</h3>
+                    <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-100">
+                        <div class="flex items-center gap-3"><i class="fa-brands fa-google text-red-500 text-lg"></i><div><p class="text-xs font-bold">Google Workspace SSO</p><p class="text-[10px] text-slate-500">Terhubung ke domain @projectflow.co.id</p></div></div>
+                        <span class="px-2.5 py-1 text-[10px] font-bold bg-emerald-100 text-emerald-700 rounded-full">Aktif</span>
+                    </div>
+                    <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-100">
+                        <div class="flex items-center gap-3"><i class="fa-brands fa-microsoft text-blue-600 text-lg"></i><div><p class="text-xs font-bold">Microsoft 365 & Outlook Mail</p><p class="text-[10px] text-slate-500">Auto-sinkronisasi email laporan masuk</p></div></div>
+                        <span class="px-2.5 py-1 text-[10px] font-bold bg-emerald-100 text-emerald-700 rounded-full">Aktif</span>
+                    </div>
+                </div>
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3">
+                    <h3 class="font-bold text-navy-900 text-sm border-b border-slate-100 pb-2">Profil Pengguna Aktif</h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                        <div><label class="text-slate-400">Nama Lengkap</label><p class="font-bold text-navy-900 mt-0.5">${state.currentUser.name}</p></div>
+                        <div><label class="text-slate-400">Role / Hak Akses</label><p class="font-bold text-teal-700 mt-0.5">${state.currentUser.role}</p></div>
+                        <div><label class="text-slate-400">Email Perusahaan</label><p class="font-bold text-navy-900 mt-0.5">${state.currentUser.email}</p></div>
+                        <div><label class="text-slate-400">Departemen</label><p class="font-bold text-navy-900 mt-0.5">${state.currentUser.department}</p></div>
+                    </div>
+                </div>
+            </div>`;
+        }
+
+        function applyCompanyLogo() {
+            const loginImg = document.getElementById('login-logo-img');
+            const sidebarImg = document.getElementById('sidebar-logo-img');
+            const previewImg = document.getElementById('settings-logo-preview');
+            if (loginImg) loginImg.src = state.companyLogo;
+            if (sidebarImg) sidebarImg.src = state.companyLogo;
+            if (previewImg) previewImg.src = state.companyLogo;
+        }
+
+        function handleLogoUpload(event) {
+            if (state.currentUser.role !== 'Super Admin') {
+                showToast('Akses ditolak: Hanya Super Admin yang dapat mengubah logo');
+                return;
+            }
+            const file = event.target.files[0];
+            if (!file) return;
+            if (!file.type.startsWith('image/')) {
+                showToast('Format file harus berupa gambar (PNG, JPG, SVG, WebP)');
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                state.companyLogo = e.target.result;
+                try {
+                    localStorage.setItem('pf_company_logo', state.companyLogo);
+                } catch (err) {
+                    showToast('Logo diterapkan sementara (ukuran file terlalu besar untuk disimpan permanen)');
+                }
+                applyCompanyLogo();
+                showToast('Logo perusahaan berhasil diperbarui');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function resetCompanyLogo() {
+            if (state.currentUser.role !== 'Super Admin') return;
+            state.companyLogo = DEFAULT_LOGO;
+            localStorage.removeItem('pf_company_logo');
+            applyCompanyLogo();
+            showToast('Logo dikembalikan ke default');
+        }
+
+        // ---- MODALS & CRUD ----
+        function populateSelects() {
+            const pOpts = state.projects.map(p => `<option value="${p.name}">${p.name}</option>`).join('');
+            const tOpts = state.team.map(t => `<option value="${t.name}">${t.name}</option>`).join('');
+            document.getElementById('task-project').innerHTML = pOpts;
+            document.getElementById('task-pic').innerHTML = tOpts;
+            document.getElementById('rep-project').innerHTML = pOpts;
+        }
+
+        function openTaskModal(id = null) {
+            populateSelects();
+            const m = document.getElementById('task-modal');
+            if (id) {
+                const t = state.tasks.find(x => x.id === id);
+                document.getElementById('task-modal-title').textContent = 'Edit Tugas';
+                document.getElementById('task-id').value = t.id;
+                document.getElementById('task-title').value = t.title;
+                document.getElementById('task-project').value = t.project;
+                document.getElementById('task-pic').value = t.pic;
+                document.getElementById('task-status').value = t.status;
+                document.getElementById('task-priority').value = t.priority;
+                document.getElementById('task-start').value = t.start;
+                document.getElementById('task-deadline').value = t.deadline;
+                document.getElementById('task-desc').value = t.desc;
+                document.getElementById('task-checklist').value = t.checklist.map(c => c.text).join(', ');
+            } else {
+                document.getElementById('task-modal-title').textContent = 'Buat Tugas Baru';
+                document.getElementById('task-form').reset();
+                document.getElementById('task-id').value = '';
+                document.getElementById('task-start').value = '2027-01-01';
+                document.getElementById('task-deadline').value = '2027-01-15';
+            }
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+        }
+        function closeTaskModal() {
+            const m = document.getElementById('task-modal');
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+        }
+        function saveTask(e) {
+            e.preventDefault();
+            const id = document.getElementById('task-id').value;
+            const clText = document.getElementById('task-checklist').value;
+            const checklist = clText ? clText.split(',').map(s => ({ text: s.trim(), done: false })).filter(x => x.text) : [];
+            const payload = {
+                title: document.getElementById('task-title').value,
+                project: document.getElementById('task-project').value,
+                pic: document.getElementById('task-pic').value,
+                status: document.getElementById('task-status').value,
+                priority: document.getElementById('task-priority').value,
+                start: document.getElementById('task-start').value,
+                deadline: document.getElementById('task-deadline').value,
+                desc: document.getElementById('task-desc').value,
+                checklist
+            };
+
+            if (id) {
+                const idx = state.tasks.findIndex(t => t.id === id);
+                state.tasks[idx] = { ...state.tasks[idx], ...payload };
+                showToast('Tugas berhasil diperbarui');
+            } else {
+                state.tasks.unshift({
+                    id: 'TSK-' + (Math.floor(Math.random()*900)+100),
+                    ...payload,
+                    progress: payload.status === 'Completed' ? 100 : 0,
+                    comments: 0, attachments: 0,
+                    history: [`Dibuat oleh ${state.currentUser.name}`]
+                });
+                showToast('Tugas baru berhasil ditambahkan');
+            }
+            closeTaskModal();
+            navigate(state.currentPage);
+        }
+        function deleteTask(id) {
+            state.tasks = state.tasks.filter(t => t.id !== id);
+            navigate(state.currentPage);
+            showToast('Tugas telah dihapus');
+        }
+
+        function openReportModal() {
+            populateSelects();
+            document.getElementById('report-modal').classList.remove('hidden');
+            document.getElementById('report-modal').classList.add('flex');
+        }
+        function closeReportModal() {
+            document.getElementById('report-modal').classList.add('hidden');
+            document.getElementById('report-modal').classList.remove('flex');
+        }
+        function saveReport(e) {
+            e.preventDefault();
+            const email = document.getElementById('rep-email').value;
+            const matched = state.team.find(t => t.email === email);
+            state.reports.unshift({
+                id: 'REP-' + (state.reports.length + 1),
+                file: document.getElementById('rep-file').value,
+                project: document.getElementById('rep-project').value,
+                category: document.getElementById('rep-category').value,
+                sender: matched ? matched.name : email.split('@')[0],
+                email,
+                source: document.getElementById('rep-source').value,
+                date: '2027-01-01',
+                status: 'Pending Review',
+                size: '1.2 MB'
+            });
+            closeReportModal();
+            navigate('reports');
+            showToast('Laporan berhasil masuk & dikategorikan otomatis');
+        }
+
+        // ---- NOTIFICATIONS ----
+        function renderNotifications() {
+            const unread = state.notifications.filter(n => !n.read).length;
+            const badge = document.getElementById('notif-badge');
+            badge.textContent = unread;
+            badge.classList.toggle('hidden', unread === 0);
+
+            document.getElementById('notif-list').innerHTML = state.notifications.map(n => `
+                <div class="p-4 ${n.read?'bg-white':'bg-teal-50/40'}">
+                    <div class="flex justify-between items-start gap-2">
+                        <p class="text-xs font-bold text-navy-900">${n.title}</p>
+                        <span class="text-[10px] text-slate-400">${n.time}</span>
+                    </div>
+                    <p class="text-[11px] text-slate-600 mt-1">${n.msg}</p>
+                </div>
+            `).join('');
+        }
+        function toggleNotificationPanel() {
+            document.getElementById('notif-panel').classList.toggle('translate-x-full');
+        }
+        function markAllNotificationsRead() {
+            state.notifications.forEach(n => n.read = true);
+            renderNotifications();
+            showToast('Semua notifikasi ditandai sudah dibaca');
+        }
+
+        // ---- EXPORT FUNCTIONS ----
+        function openExportModal() {
+            document.getElementById('export-modal').classList.remove('hidden');
+            document.getElementById('export-modal').classList.add('flex');
+        }
+        function closeExportModal() {
+            document.getElementById('export-modal').classList.add('hidden');
+            document.getElementById('export-modal').classList.remove('flex');
+        }
+        function exportCSV(type) {
+            let csv = '';
+            let filename = '';
+            if (type === 'tasks') {
+                csv = 'ID,Judul,Proyek,PIC,Prioritas,Status,Deadline,Progres\n' +
+                    state.tasks.map(t => `"${t.id}","${t.title}","${t.project}","${t.pic}","${t.priority}","${t.status}","${t.deadline}",${t.progress}%`).join('\n');
+                filename = 'ProjectFlow_Tasks_Jan2027.csv';
+            } else {
+                csv = 'ID,Lokasi,Alamat,PIC,Target,Aktual,Status\n' +
+                    state.fieldVisits.map(v => `"${v.id}","${v.location}","${v.address}","${v.pic}","${v.targetDate}","${v.actualDate}","${v.status}"`).join('\n');
+                filename = 'ProjectFlow_FieldVisits_Jan2027.csv';
+            }
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url; a.download = filename; a.click();
+            URL.revokeObjectURL(url);
+            closeExportModal();
+            showToast(`${filename} berhasil diunduh`);
+        }
+        function exportPDF() {
+            closeExportModal();
+            window.print();
+        }
+
+        // Inisialisasi logo saat halaman dimuat
+        applyCompanyLogo();
+    </script>
+</body>
+</html>
