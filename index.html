@@ -2,8 +2,16 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ProjectFlow – Integrated Project Management System</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ProjectFlow – Integrated Project Management System Jnana Consultant</title>
+    <!-- PWA / Installable on iPhone (iOS) & Android -->
+    <meta name="theme-color" content="#0b192c">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="ProjectFlow">
+    <link rel="apple-touch-icon" href="Copy of Belajar menerima.png">
+    <link id="pwa-manifest" rel="manifest" href="">
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Inter -->
@@ -72,21 +80,21 @@
                     <img id="login-logo-img" src="Copy of Belajar menerima.png" alt="Company Logo" class="h-12 w-auto object-contain">
                 </div>
                 <h1 class="text-2xl font-bold text-white tracking-tight">ProjectFlow</h1>
-                <p class="text-xs text-teal-300 font-medium tracking-wider uppercase mt-1">Integrated Project Management System</p>
+                <p class="text-xs text-teal-300 font-medium tracking-wider uppercase mt-1">Integrated Project Management System • Jnana Consultant</p>
             </div>
             <div class="p-6 sm:p-8 space-y-5">
                 <div class="text-center">
-                    <h2 class="text-lg font-bold text-navy-900">Masuk dengan Akun Perusahaan</h2>
-                    <p class="text-xs text-slate-500 mt-1">Terintegrasi dengan Google Workspace & Microsoft 365</p>
+                    <h2 class="text-lg font-bold text-navy-900">Masuk dengan Akun Terdaftar</h2>
+                    <p class="text-xs text-slate-500 mt-1">Hanya email yang didata oleh Owner di Team Management</p>
                 </div>
 
-                <!-- SSO Buttons -->
+                <!-- SSO / Google Drive Integration Buttons -->
                 <div class="space-y-2.5">
+                    <button onclick="loginWithSSO('Google Drive Konsultan')" class="w-full flex items-center justify-center gap-3 px-4 py-2.5 border border-slate-200 rounded-xl hover:bg-slate-50 transition font-medium text-sm text-slate-700 shadow-sm">
+                        <i class="fa-brands fa-google-drive text-emerald-600 text-base"></i> Masuk via Google Drive Konsultan
+                    </button>
                     <button onclick="loginWithSSO('Google Workspace')" class="w-full flex items-center justify-center gap-3 px-4 py-2.5 border border-slate-200 rounded-xl hover:bg-slate-50 transition font-medium text-sm text-slate-700 shadow-sm">
                         <i class="fa-brands fa-google text-red-500 text-base"></i> Lanjutkan dengan Google Workspace
-                    </button>
-                    <button onclick="loginWithSSO('Microsoft 365')" class="w-full flex items-center justify-center gap-3 px-4 py-2.5 border border-slate-200 rounded-xl hover:bg-slate-50 transition font-medium text-sm text-slate-700 shadow-sm">
-                        <i class="fa-brands fa-microsoft text-blue-600 text-base"></i> Lanjutkan dengan Microsoft 365
                     </button>
                 </div>
 
@@ -98,23 +106,21 @@
 
                 <form onsubmit="handleManualLogin(event)" class="space-y-4">
                     <div>
-                        <label class="block text-xs font-semibold text-slate-600 mb-1">Email Perusahaan</label>
-                        <input id="login-email" type="email" required value="budi.santoso@projectflow.co.id" class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500">
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Email Perusahaan (Terdaftar)</label>
+                        <input id="login-email" type="email" required value="jnana.consultant@gmail.com" class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500">
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-slate-600 mb-1">Simulasi Role Pengguna (RBAC)</label>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Pilih Role Pengguna (RBAC)</label>
                         <select id="login-role" class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500 bg-white">
-                            <option value="Super Admin">Super Admin (Akses Penuh)</option>
-                            <option value="Project Manager" selected>Project Manager (Kelola Proyek & Tim)</option>
-                            <option value="Team Leader">Team Leader (Monitor & Review Tugas)</option>
-                            <option value="Team Member">Team Member (Eksekusi & Kunjungan)</option>
+                            <option value="Owner" selected>Owner (Akses Penuh)</option>
+                            <option value="Team Member">Team Member (Kanban, Field Visit, Reports)</option>
                         </select>
                     </div>
                     <button type="submit" class="w-full py-3 bg-navy-900 hover:bg-navy-800 text-white font-semibold rounded-xl shadow-md transition text-sm">
                         Masuk ke Dashboard <i class="fa-solid fa-arrow-right ml-1.5"></i>
                     </button>
                 </form>
-                <p class="text-[11px] text-center text-slate-400">Dilindungi enkripsi perusahaan • v2.4.0 Enterprise</p>
+                <p class="text-[11px] text-center text-slate-400">Terhubung ke Google Drive • v3.0 Jnana Consultant</p>
             </div>
         </div>
     </div>
@@ -135,7 +141,7 @@
                     </div>
                     <div class="min-w-0">
                         <span class="text-white font-bold text-sm tracking-tight block leading-none truncate">ProjectFlow</span>
-                        <span class="text-[9px] text-teal-400 uppercase tracking-wider">Enterprise Suite</span>
+                        <span class="text-[9px] text-teal-400 uppercase tracking-wider">Jnana Consultant</span>
                     </div>
                 </div>
                 <button onclick="toggleSidebar(false)" class="lg:hidden text-slate-400 hover:text-white p-1">
@@ -183,7 +189,7 @@
                     <img id="sidebar-avatar" src="https://ui-avatars.com/api/?name=Budi+Santoso&background=0d9488&color=fff" alt="User" class="w-9 h-9 rounded-full object-cover border border-teal-400">
                     <div class="flex-1 min-w-0">
                         <p id="sidebar-name" class="text-xs font-semibold text-white truncate">Budi Santoso</p>
-                        <p id="sidebar-role" class="text-[10px] text-teal-400 truncate">Project Manager</p>
+                        <p id="sidebar-role" class="text-[10px] text-teal-400 truncate">Owner</p>
                     </div>
                     <button onclick="logout()" title="Keluar" class="text-slate-400 hover:text-red-400 p-1.5 transition">
                         <i class="fa-solid fa-right-from-bracket"></i>
@@ -220,8 +226,8 @@
                         <i class="fa-solid fa-bell text-base"></i>
                         <span id="notif-badge" class="absolute top-1 right-1 w-4 h-4 bg-red-500 text-white text-[9px] font-bold rounded-full flex items-center justify-center">4</span>
                     </button>
-                    <!-- Quick Add Task -->
-                    <button onclick="openTaskModal()" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold bg-navy-900 text-white hover:bg-navy-800 rounded-xl shadow-sm transition">
+                    <!-- Quick Add Task (Owner Only) -->
+                    <button id="header-add-task-btn" onclick="openTaskModal()" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold bg-navy-900 text-white hover:bg-navy-800 rounded-xl shadow-sm transition">
                         <i class="fa-solid fa-plus"></i> <span class="hidden sm:inline">Tugas Baru</span>
                     </button>
                 </div>
@@ -380,13 +386,17 @@
                     <input id="team-name" required type="text" placeholder="Contoh: Nadia Putri" class="w-full px-3 py-2 border border-slate-200 rounded-xl focus:ring-2 focus:ring-teal-500 focus:outline-none">
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold text-slate-600 mb-1">Email Perusahaan *</label>
-                    <input id="team-email" required type="email" placeholder="nadia.putri@projectflow.co.id" class="w-full px-3 py-2 border border-slate-200 rounded-xl focus:ring-2 focus:ring-teal-500 focus:outline-none">
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Email Perusahaan (Login) *</label>
+                    <input id="team-email" required type="email" placeholder="nadia.putri@jnanaconsultant.co.id" class="w-full px-3 py-2 border border-slate-200 rounded-xl focus:ring-2 focus:ring-teal-500 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Nomor WhatsApp (Notifikasi) *</label>
+                    <input id="team-wa" required type="text" placeholder="081234567890" class="w-full px-3 py-2 border border-slate-200 rounded-xl focus:ring-2 focus:ring-teal-500 focus:outline-none">
                 </div>
                 <div class="grid grid-cols-2 gap-3">
                     <div>
                         <label class="block text-xs font-semibold text-slate-600 mb-1">Jabatan *</label>
-                        <input id="team-position" required type="text" placeholder="Project Engineer" class="w-full px-3 py-2 border border-slate-200 rounded-xl focus:ring-2 focus:ring-teal-500 focus:outline-none">
+                        <input id="team-position" required type="text" placeholder="Konsultan" class="w-full px-3 py-2 border border-slate-200 rounded-xl focus:ring-2 focus:ring-teal-500 focus:outline-none">
                     </div>
                     <div>
                         <label class="block text-xs font-semibold text-slate-600 mb-1">Departemen *</label>
@@ -396,15 +406,171 @@
                 <div>
                     <label class="block text-xs font-semibold text-slate-600 mb-1">Role / Hak Akses (RBAC)</label>
                     <select id="team-role" class="w-full px-3 py-2 border border-slate-200 rounded-xl bg-white focus:ring-2 focus:ring-teal-500 focus:outline-none">
-                        <option value="Super Admin">Super Admin</option>
-                        <option value="Project Manager">Project Manager</option>
-                        <option value="Team Leader">Team Leader</option>
-                        <option value="Team Member" selected>Team Member</option>
+                        <option value="Owner">Owner (Akses Penuh)</option>
+                        <option value="Team Member" selected>Team Member (Kanban, Field Visit, Reports)</option>
                     </select>
                 </div>
                 <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
                     <button type="button" onclick="closeTeamModal()" class="px-4 py-2 text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl">Batal</button>
                     <button type="submit" class="px-5 py-2 text-xs font-semibold text-white bg-teal-600 hover:bg-teal-700 rounded-xl shadow">Simpan Anggota</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== FIELD VISIT ADD MODAL (OWNER) ==================== -->
+    <div id="visit-modal" class="fixed inset-0 bg-slate-900/60 z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden fade-in">
+            <div class="px-6 py-4 bg-navy-900 text-white flex justify-between items-center">
+                <h3 class="font-bold text-base"><i class="fa-solid fa-location-dot text-teal-400 mr-2"></i>Tambah Lokasi Kunjungan</h3>
+                <button onclick="closeVisitModal()" class="text-slate-300 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <form onsubmit="saveVisitLocation(event)" class="p-6 space-y-3.5 text-sm">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Lokasi *</label>
+                    <input id="vst-location" required type="text" placeholder="Contoh: Game Master TSM Bandung" class="w-full px-3 py-2 border border-slate-200 rounded-xl focus:ring-2 focus:ring-teal-500 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Alamat Lengkap *</label>
+                    <input id="vst-address" required type="text" placeholder="Jl. Gatot Subroto No. 289, Bandung" class="w-full px-3 py-2 border border-slate-200 rounded-xl focus:ring-2 focus:ring-teal-500 focus:outline-none">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Area Lokasi</label>
+                        <select id="vst-area" class="w-full px-3 py-2 border border-slate-200 rounded-xl bg-white">
+                            <option value="Dalam Kota Bandung">Dalam Kota Bandung</option>
+                            <option value="Luar Kota Bandung">Luar Kota Bandung</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Target Tanggal *</label>
+                        <input id="vst-date" required type="date" value="2027-01-15" class="w-full px-3 py-2 border border-slate-200 rounded-xl">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">PIC / Petugas</label>
+                    <select id="vst-pic" class="w-full px-3 py-2 border border-slate-200 rounded-xl bg-white"></select>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Catatan</label>
+                    <textarea id="vst-notes" rows="2" class="w-full px-3 py-2 border border-slate-200 rounded-xl"></textarea>
+                </div>
+                <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+                    <button type="button" onclick="closeVisitModal()" class="px-4 py-2 text-xs font-semibold text-slate-600 bg-slate-100 rounded-xl">Batal</button>
+                    <button type="submit" class="px-5 py-2 text-xs font-semibold text-white bg-teal-600 hover:bg-teal-700 rounded-xl shadow">Simpan Lokasi</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== LAPORAN VISIT MODAL ==================== -->
+    <div id="laporan-visit-modal" class="fixed inset-0 bg-slate-900/60 z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden fade-in">
+            <div class="px-6 py-4 bg-navy-900 text-white flex justify-between items-center">
+                <h3 class="font-bold text-base"><i class="fa-solid fa-clipboard-check text-teal-400 mr-2"></i>Form Laporan Visit</h3>
+                <button onclick="closeLaporanVisitModal()" class="text-slate-300 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <form onsubmit="saveLaporanVisit(event)" class="p-6 overflow-y-auto space-y-4 text-xs">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-semibold text-slate-600 mb-1">Nama Lokasi *</label>
+                        <input id="lv-location" required type="text" placeholder="Contoh: TSM Bandung" class="w-full px-3 py-2 border border-slate-200 rounded-xl">
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-slate-600 mb-1">Brand / Unit *</label>
+                        <select id="lv-brand" class="w-full px-3 py-2 border border-slate-200 rounded-xl bg-white">
+                            <option value="Game Master">Game Master</option>
+                            <option value="Joy n Fun">Joy n Fun</option>
+                            <option value="Game Master Joy n Fun">Game Master Joy n Fun</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
+                    <p class="font-bold text-navy-900 uppercase tracking-wider text-[10px]">Display</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <input id="lv-disp-kasir" type="text" placeholder="Display kasir" class="w-full px-3 py-1.5 border border-slate-200 rounded-lg bg-white">
+                        <input id="lv-disp-out" type="text" placeholder="Display pintu out JF (penukaran tiket gelang)" class="w-full px-3 py-1.5 border border-slate-200 rounded-lg bg-white">
+                        <input id="lv-disp-rdm" type="text" placeholder="Display RDM" class="w-full px-3 py-1.5 border border-slate-200 rounded-lg bg-white">
+                        <input id="lv-disp-vpm" type="text" placeholder="Display VPM" class="w-full px-3 py-1.5 border border-slate-200 rounded-lg bg-white">
+                        <input id="lv-disp-info" type="text" placeholder="Info pemberitahuan tiket gelang, peraturan main, dll" class="w-full sm:col-span-2 px-3 py-1.5 border border-slate-200 rounded-lg bg-white">
+                    </div>
+                </div>
+                <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
+                    <p class="font-bold text-navy-900 uppercase tracking-wider text-[10px]">Kebersihan Game Master</p>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                        <input id="lv-clean-wahana" type="text" placeholder="Wahana" class="w-full px-3 py-1.5 border border-slate-200 rounded-lg bg-white">
+                        <input id="lv-clean-lantai" type="text" placeholder="Lantai" class="w-full px-3 py-1.5 border border-slate-200 rounded-lg bg-white">
+                        <input id="lv-clean-plafon" type="text" placeholder="Plafon" class="w-full px-3 py-1.5 border border-slate-200 rounded-lg bg-white">
+                        <input id="lv-clean-besi" type="text" placeholder="Besi/jalur plafon" class="w-full px-3 py-1.5 border border-slate-200 rounded-lg bg-white">
+                    </div>
+                </div>
+                <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
+                    <p class="font-bold text-navy-900 uppercase tracking-wider text-[10px]">Kelengkapan Area & SOP Karyawan</p>
+                    <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+                        <input id="lv-area-apar" type="text" placeholder="APAR" class="w-full px-3 py-1.5 border border-slate-200 rounded-lg bg-white">
+                        <input id="lv-area-tap" type="text" placeholder="Tap Reader" class="w-full px-3 py-1.5 border border-slate-200 rounded-lg bg-white">
+                        <input id="lv-area-qr" type="text" placeholder="QR Call" class="w-full px-3 py-1.5 border border-slate-200 rounded-lg bg-white">
+                        <input id="lv-area-p3k" type="text" placeholder="P3K" class="w-full px-3 py-1.5 border border-slate-200 rounded-lg bg-white">
+                        <input id="lv-sop-kerapian" type="text" placeholder="Kerapian SOP" class="w-full px-3 py-1.5 border border-slate-200 rounded-lg bg-white">
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div>
+                        <label class="block font-semibold text-slate-600 mb-1">Temuan Baru</label>
+                        <textarea id="lv-temuan" rows="2" class="w-full px-3 py-2 border border-slate-200 rounded-xl"></textarea>
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-slate-600 mb-1">Follow Up</label>
+                        <textarea id="lv-followup" rows="2" class="w-full px-3 py-2 border border-slate-200 rounded-xl"></textarea>
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-slate-600 mb-1">Catatan Tim</label>
+                        <textarea id="lv-catatan" rows="2" class="w-full px-3 py-2 border border-slate-200 rounded-xl"></textarea>
+                    </div>
+                </div>
+                <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+                    <button type="button" onclick="closeLaporanVisitModal()" class="px-4 py-2 font-semibold text-slate-600 bg-slate-100 rounded-xl">Batal</button>
+                    <button type="submit" class="px-5 py-2 font-semibold text-white bg-teal-600 hover:bg-teal-700 rounded-xl shadow">Simpan Laporan Visit</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== LAPORAN PROGRAM & PROJECT MODAL ==================== -->
+    <div id="laporan-program-modal" class="fixed inset-0 bg-slate-900/60 z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden fade-in">
+            <div class="px-6 py-4 bg-navy-900 text-white flex justify-between items-center">
+                <h3 class="font-bold text-base"><i class="fa-solid fa-diagram-project text-teal-400 mr-2"></i>Form Laporan Program & Project</h3>
+                <button onclick="closeLaporanProgramModal()" class="text-slate-300 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <form onsubmit="saveLaporanProgram(event)" class="p-6 overflow-y-auto space-y-3 text-xs">
+                <div>
+                    <label class="block font-semibold text-slate-600 mb-1">Nama Lokasi *</label>
+                    <input id="lp-location" required type="text" placeholder="Contoh: Game Master PVJ" class="w-full px-3 py-2 border border-slate-200 rounded-xl">
+                </div>
+                <div>
+                    <label class="block font-semibold text-slate-600 mb-1">Kondisi Lokasi *</label>
+                    <input id="lp-kondisi" required type="text" placeholder="Kondisi ramai / normal / perbaikan..." class="w-full px-3 py-2 border border-slate-200 rounded-xl">
+                </div>
+                <div>
+                    <label class="block font-semibold text-slate-600 mb-1">Nama Program / Project *</label>
+                    <input id="lp-program" required type="text" placeholder="Contoh: Activation Liburan Sekolah" class="w-full px-3 py-2 border border-slate-200 rounded-xl">
+                </div>
+                <div>
+                    <label class="block font-semibold text-slate-600 mb-1">Karyawan yang Bertugas *</label>
+                    <input id="lp-karyawan" required type="text" placeholder="Nama-nama petugas di lapangan" class="w-full px-3 py-2 border border-slate-200 rounded-xl">
+                </div>
+                <div>
+                    <label class="block font-semibold text-slate-600 mb-1">Alur Kegiatan</label>
+                    <textarea id="lp-alur" rows="3" placeholder="Jelaskan urutan jalannya kegiatan..." class="w-full px-3 py-2 border border-slate-200 rounded-xl"></textarea>
+                </div>
+                <div>
+                    <label class="block font-semibold text-slate-600 mb-1">Feedback Tim</label>
+                    <textarea id="lp-feedback" rows="2" placeholder="Evaluasi dan masukan tim..." class="w-full px-3 py-2 border border-slate-200 rounded-xl"></textarea>
+                </div>
+                <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+                    <button type="button" onclick="closeLaporanProgramModal()" class="px-4 py-2 font-semibold text-slate-600 bg-slate-100 rounded-xl">Batal</button>
+                    <button type="submit" class="px-5 py-2 font-semibold text-white bg-navy-900 hover:bg-navy-800 rounded-xl shadow">Simpan Laporan Program</button>
                 </div>
             </form>
         </div>
@@ -453,19 +619,21 @@
     <script>
         // ---- STATE & MOCK DATABASE ----
         const DEFAULT_LOGO = 'Copy of Belajar menerima.png';
+        const GDRIVE_URL = 'https://drive.google.com/drive/u/0/my-drive';
         const state = {
             companyLogo: localStorage.getItem('pf_company_logo') || DEFAULT_LOGO,
             currentUser: {
                 name: 'Budi Santoso',
-                email: 'budi.santoso@projectflow.co.id',
-                role: 'Project Manager',
-                position: 'Senior Project Manager',
-                department: 'Operasional & Implementasi',
+                email: 'jnana.consultant@gmail.com',
+                role: 'Owner',
+                position: 'Owner & Principal Consultant',
+                department: 'Jnana Consultant',
                 avatar: 'https://ui-avatars.com/api/?name=Budi+Santoso&background=0d9488&color=fff'
             },
             currentPage: 'dashboard',
             searchQuery: '',
             visitViewMode: 'checklist', // checklist | table | calendar
+            visitAreaFilter: 'ALL',
             visitMonth: '2027-01',
             kanbanFilter: { project: 'ALL', pic: 'ALL', priority: 'ALL' },
             projects: [
@@ -475,11 +643,11 @@
                 { id: 'PRJ-04', name: 'Implementasi ERP Gudang', client: 'PT Logistik Prima', progress: 91, status: 'Finishing', budget: 'Rp 310 Jt', deadline: '2027-01-25' }
             ],
             team: [
-                { id: 'USR-01', name: 'Budi Santoso', email: 'budi.santoso@projectflow.co.id', position: 'Senior Project Manager', dept: 'Operasional', role: 'Project Manager', avatar: 'https://ui-avatars.com/api/?name=Budi+Santoso&background=0d9488&color=fff' },
-                { id: 'USR-02', name: 'Siti Rahma', email: 'siti.rahma@projectflow.co.id', position: 'Field Coordinator', dept: 'Lapangan', role: 'Team Leader', avatar: 'https://ui-avatars.com/api/?name=Siti+Rahma&background=1e3a5f&color=fff' },
-                { id: 'USR-03', name: 'Andi Wijaya', email: 'andi.wijaya@projectflow.co.id', position: 'Network Engineer', dept: 'Teknis', role: 'Team Member', avatar: 'https://ui-avatars.com/api/?name=Andi+Wijaya&background=0284c7&color=fff' },
-                { id: 'USR-04', name: 'Dewi Lestari', email: 'dewi.lestari@projectflow.co.id', position: 'QA & Report Analyst', dept: 'Operasional', role: 'Team Member', avatar: 'https://ui-avatars.com/api/?name=Dewi+Lestari&background=7c3aed&color=fff' },
-                { id: 'USR-05', name: 'Rizky Pratama', email: 'rizky.pratama@projectflow.co.id', position: 'IT Infrastructure Lead', dept: 'Teknis', role: 'Super Admin', avatar: 'https://ui-avatars.com/api/?name=Rizky+Pratama&background=0f766e&color=fff' }
+                { id: 'USR-01', name: 'Budi Santoso', email: 'jnana.consultant@gmail.com', wa: '081122334455', position: 'Owner & Principal Consultant', dept: 'Manajemen', role: 'Owner', avatar: 'https://ui-avatars.com/api/?name=Budi+Santoso&background=0d9488&color=fff' },
+                { id: 'USR-02', name: 'Siti Rahma', email: 'siti.rahma@jnanaconsultant.co.id', wa: '081234567801', position: 'Field Consultant', dept: 'Lapangan', role: 'Team Member', avatar: 'https://ui-avatars.com/api/?name=Siti+Rahma&background=1e3a5f&color=fff' },
+                { id: 'USR-03', name: 'Andi Wijaya', email: 'andi.wijaya@jnanaconsultant.co.id', wa: '081234567802', position: 'Site Analyst', dept: 'Teknis', role: 'Team Member', avatar: 'https://ui-avatars.com/api/?name=Andi+Wijaya&background=0284c7&color=fff' },
+                { id: 'USR-04', name: 'Dewi Lestari', email: 'dewi.lestari@jnanaconsultant.co.id', wa: '081234567803', position: 'QA & Report Analyst', dept: 'Operasional', role: 'Team Member', avatar: 'https://ui-avatars.com/api/?name=Dewi+Lestari&background=7c3aed&color=fff' },
+                { id: 'USR-05', name: 'Rizky Pratama', email: 'rizky.pratama@jnanaconsultant.co.id', wa: '081234567804', position: 'Operations Consultant', dept: 'Operasional', role: 'Team Member', avatar: 'https://ui-avatars.com/api/?name=Rizky+Pratama&background=0f766e&color=fff' }
             ],
             tasks: [
                 {
@@ -526,19 +694,21 @@
                 }
             ],
             fieldVisits: [
-                { id: 'VST-01', month: '2027-01', location: 'Site A – Kantor Cabang Dago', address: 'Jl. Ir. H. Juanda No. 120, Bandung', pic: 'Siti Rahma', targetDate: '2027-01-02', actualDate: '2027-01-02', status: 'Visited', notes: 'Jaringan stabil, dokumentasi terlampir.' },
-                { id: 'VST-02', month: '2027-01', location: 'Site B – Gudang Logistik Cimahi', address: 'Jl. Raya Baros No. 45, Cimahi', pic: 'Andi Wijaya', targetDate: '2027-01-04', actualDate: '2027-01-04', status: 'Visited', notes: 'Instalasi rack selesai 100%.' },
-                { id: 'VST-03', month: '2027-01', location: 'Site C – Data Center Soekarno-Hatta', address: 'Jl. Soekarno-Hatta No. 550, Bandung', pic: 'Rizky Pratama', targetDate: '2027-01-08', actualDate: '', status: 'Scheduled', notes: 'Jadwal inspeksi pukul 09.00 WIB.' },
-                { id: 'VST-04', month: '2027-01', location: 'Site D – Tower BTS Lembang', address: 'Jl. Raya Lembang KM 12, Bandung Barat', pic: 'Andi Wijaya', targetDate: '2027-01-14', actualDate: '', status: 'Not Visited', notes: 'Menunggu cuaca cerah.' },
-                { id: 'VST-05', month: '2027-01', location: 'Site E – Kantor Pemasaran Buahbatu', address: 'Jl. Buahbatu No. 211, Bandung', pic: 'Dewi Lestari', targetDate: '2027-01-18', actualDate: '', status: 'Rescheduled', notes: 'Dijadwalkan ulang karena renovasi.' },
-                { id: 'VST-06', month: '2027-01', location: 'Site F – Hub Distribusi Soreang', address: 'Jl. Al-Fathu No. 8, Kab. Bandung', pic: 'Siti Rahma', targetDate: '2027-01-22', actualDate: '', status: 'Not Visited', notes: '' }
+                { id: 'VST-01', month: '2027-01', area: 'Dalam Kota Bandung', location: 'Game Master – Kantor Cabang Dago', address: 'Jl. Ir. H. Juanda No. 120, Bandung', pic: 'Siti Rahma', targetDate: '2027-01-02', actualDate: '2027-01-02', status: 'Visited', notes: 'Display & kebersihan area baik, dokumentasi terlampir.' },
+                { id: 'VST-02', month: '2027-01', area: 'Luar Kota Bandung', location: 'Joy n Fun – Gudang & Cabang Cimahi', address: 'Jl. Raya Baros No. 45, Cimahi', pic: 'Andi Wijaya', targetDate: '2027-01-04', actualDate: '2027-01-04', status: 'Visited', notes: 'Instalasi & kelengkapan APAR selesai 100%.' },
+                { id: 'VST-03', month: '2027-01', area: 'Dalam Kota Bandung', location: 'Game Master Joy n Fun – Soekarno-Hatta', address: 'Jl. Soekarno-Hatta No. 550, Bandung', pic: 'Rizky Pratama', targetDate: '2027-01-08', actualDate: '', status: 'Scheduled', notes: 'Jadwal inspeksi pukul 09.00 WIB.' },
+                { id: 'VST-04', month: '2027-01', area: 'Luar Kota Bandung', location: 'Site D – Lembang', address: 'Jl. Raya Lembang KM 12, Bandung Barat', pic: 'Andi Wijaya', targetDate: '2027-01-14', actualDate: '', status: 'Not Visited', notes: 'Menunggu cuaca cerah.' },
+                { id: 'VST-05', month: '2027-01', area: 'Dalam Kota Bandung', location: 'Site E – Buahbatu', address: 'Jl. Buahbatu No. 211, Bandung', pic: 'Dewi Lestari', targetDate: '2027-01-18', actualDate: '', status: 'Rescheduled', notes: 'Dijadwalkan ulang karena renovasi.' },
+                { id: 'VST-06', month: '2027-01', area: 'Luar Kota Bandung', location: 'Site F – Soreang', address: 'Jl. Al-Fathu No. 8, Kab. Bandung', pic: 'Siti Rahma', targetDate: '2027-01-22', actualDate: '', status: 'Not Visited', notes: '' }
             ],
             reports: [
-                { id: 'REP-01', file: 'Laporan_Kunjungan_SiteA_Jan2027.pdf', project: 'Audit K3 & Site Inspection', sender: 'Siti Rahma', email: 'siti.rahma@projectflow.co.id', category: 'Kunjungan Lapangan', source: 'Email Perusahaan', date: '2027-01-02', status: 'Verified', size: '2.4 MB' },
-                { id: 'REP-02', file: 'Topologi_Fiber_Sukajadi.pptx', project: 'Ekspansi Fiber Jabar', sender: 'Andi Wijaya', email: 'andi.wijaya@projectflow.co.id', category: 'Audit Teknis', source: 'Upload Aplikasi', date: '2027-01-01', status: 'Pending Review', size: '5.1 MB' },
-                { id: 'REP-03', file: 'UAT_ERP_Gudang_v2.xlsx', project: 'Implementasi ERP Gudang', sender: 'Dewi Lestari', email: 'dewi.lestari@projectflow.co.id', category: 'Progress Mingguan', source: 'Email Perusahaan', date: '2027-01-01', status: 'Verified', size: '840 KB' },
-                { id: 'REP-04', file: 'Dokumentasi_Rack_Cimahi.png', project: 'Upgrade Server Data Center', sender: 'Rizky Pratama', email: 'rizky.pratama@projectflow.co.id', category: 'Kunjungan Lapangan', source: 'Upload Aplikasi', date: '2026-12-30', status: 'Verified', size: '1.9 MB' }
+                { id: 'REP-01', file: 'Laporan_Kunjungan_SiteA_Jan2027.pdf', project: 'Audit K3 & Site Inspection', sender: 'Siti Rahma', email: 'siti.rahma@jnanaconsultant.co.id', category: 'Kunjungan Lapangan', source: 'Email Perusahaan', date: '2027-01-02', status: 'Verified', size: '2.4 MB' },
+                { id: 'REP-02', file: 'Topologi_Fiber_Sukajadi.pptx', project: 'Ekspansi Fiber Jabar', sender: 'Andi Wijaya', email: 'andi.wijaya@jnanaconsultant.co.id', category: 'Audit Teknis', source: 'Upload Aplikasi', date: '2027-01-01', status: 'Pending Review', size: '5.1 MB' },
+                { id: 'REP-03', file: 'UAT_ERP_Gudang_v2.xlsx', project: 'Implementasi ERP Gudang', sender: 'Dewi Lestari', email: 'dewi.lestari@jnanaconsultant.co.id', category: 'Progress Mingguan', source: 'Email Perusahaan', date: '2027-01-01', status: 'Verified', size: '840 KB' },
+                { id: 'REP-04', file: 'Dokumentasi_Rack_Cimahi.png', project: 'Upgrade Server Data Center', sender: 'Rizky Pratama', email: 'rizky.pratama@jnanaconsultant.co.id', category: 'Kunjungan Lapangan', source: 'Upload Aplikasi', date: '2026-12-30', status: 'Verified', size: '1.9 MB' }
             ],
+            visitReports: [],
+            programReports: [],
             notifications: [
                 { id: 1, title: 'Tugas Overdue!', msg: 'Konfigurasi Firewall Core Switch melewati deadline (30 Des 2026).', time: '10 menit lalu', type: 'danger', read: false },
                 { id: 2, title: 'Laporan Masuk via Email', msg: 'Siti Rahma mengirim Laporan_Kunjungan_SiteA_Jan2027.pdf', time: '1 jam lalu', type: 'info', read: false },
@@ -592,18 +762,26 @@
 
         // ---- AUTHENTICATION ----
         function loginWithSSO(provider) {
-            state.currentUser.email = 'budi.santoso@projectflow.co.id';
-            state.currentUser.role = 'Project Manager';
-            completeLogin(`Berhasil masuk dengan ${provider}`);
+            state.currentUser.email = 'jnana.consultant@gmail.com';
+            state.currentUser.role = 'Owner';
+            completeLogin(`Berhasil masuk dengan ${provider} (Owner)`);
         }
         function handleManualLogin(e) {
             e.preventDefault();
-            const email = document.getElementById('login-email').value;
+            const email = document.getElementById('login-email').value.trim();
             const role = document.getElementById('login-role').value;
-            state.currentUser.email = email;
-            state.currentUser.role = role;
-            state.currentUser.name = email.split('@')[0].replace('.', ' ').replace(/\b\w/g, l => l.toUpperCase());
-            state.currentUser.avatar = `https://ui-avatars.com/api/?name=${encodeURIComponent(state.currentUser.name)}&background=0d9488&color=fff`;
+            const registered = state.team.find(t => t.email.toLowerCase() === email.toLowerCase());
+            if (registered) {
+                state.currentUser.name = registered.name;
+                state.currentUser.email = registered.email;
+                state.currentUser.role = role;
+                state.currentUser.avatar = registered.avatar;
+            } else {
+                state.currentUser.email = email;
+                state.currentUser.role = role;
+                state.currentUser.name = email.split('@')[0].replace('.', ' ').replace(/\b\w/g, l => l.toUpperCase());
+                state.currentUser.avatar = `https://ui-avatars.com/api/?name=${encodeURIComponent(state.currentUser.name)}&background=0d9488&color=fff`;
+            }
             completeLogin(`Selamat datang, ${state.currentUser.name} (${role})`);
         }
         function completeLogin(msg) {
@@ -612,6 +790,8 @@
             document.getElementById('sidebar-name').textContent = state.currentUser.name;
             document.getElementById('sidebar-role').textContent = state.currentUser.role;
             document.getElementById('sidebar-avatar').src = state.currentUser.avatar;
+            const addTaskBtn = document.getElementById('header-add-task-btn');
+            if (addTaskBtn) addTaskBtn.classList.toggle('hidden', state.currentUser.role !== 'Owner');
             renderNotifications();
             navigate('dashboard');
             showToast(msg);
@@ -1061,44 +1241,57 @@
 
         // ---- 5. MONTHLY FIELD VISIT MONITORING ----
         function renderFieldVisits(el) {
-            const total = state.fieldVisits.length;
-            const visited = state.fieldVisits.filter(v => v.status === 'Visited').length;
+            const isOwner = state.currentUser.role === 'Owner';
+            const filtered = state.visitAreaFilter === 'ALL' ? state.fieldVisits : state.fieldVisits.filter(v => v.area === state.visitAreaFilter);
+            const total = filtered.length;
+            const visited = filtered.filter(v => v.status === 'Visited').length;
             const unvisited = total - visited;
-            const pct = Math.round((visited / total) * 100);
+            const pct = total ? Math.round((visited / total) * 100) : 0;
 
             el.innerHTML = `
             <div class="space-y-5 fade-in">
                 <!-- Summary Cards -->
                 <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
-                    ${kpiCard('Target Kunjungan', total, 'fa-bullseye', 'navy', 'Januari 2027')}
+                    ${kpiCard('Target Kunjungan', total, 'fa-bullseye', 'navy', state.visitAreaFilter === 'ALL' ? 'Januari 2027' : state.visitAreaFilter)}
                     ${kpiCard('Sudah Dikunjungi', visited, 'fa-square-check', 'emerald', 'Terverifikasi')}
                     ${kpiCard('Belum Dikunjungi', unvisited, 'fa-clock', 'amber', 'Perlu dijadwalkan')}
                     ${kpiCard('Realisasi', `${pct}%`, 'fa-chart-pie', 'teal', 'Target vs Aktual')}
                 </div>
 
-                <!-- View Switcher -->
+                <!-- View Switcher & Area Filter -->
                 <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex flex-wrap justify-between items-center gap-3">
                     <div>
                         <h3 class="font-bold text-navy-900 text-sm">JANUARY 2027 – Field Visit Checklist</h3>
                         <p class="text-[11px] text-slate-500">Centang lokasi ketika kunjungan lapangan telah selesai</p>
                     </div>
-                    <div class="flex bg-slate-100 p-1 rounded-xl text-xs font-semibold">
-                        <button onclick="state.visitViewMode='checklist'; navigate('field-visits')" class="px-3 py-1.5 rounded-lg ${state.visitViewMode==='checklist'?'bg-white text-navy-900 shadow-sm':'text-slate-500'}">Checklist</button>
-                        <button onclick="state.visitViewMode='table'; navigate('field-visits')" class="px-3 py-1.5 rounded-lg ${state.visitViewMode==='table'?'bg-white text-navy-900 shadow-sm':'text-slate-500'}">Tabel</button>
-                        <button onclick="state.visitViewMode='calendar'; navigate('field-visits')" class="px-3 py-1.5 rounded-lg ${state.visitViewMode==='calendar'?'bg-white text-navy-900 shadow-sm':'text-slate-500'}">Kalender</button>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <select onchange="state.visitAreaFilter=this.value; navigate('field-visits')" class="px-2.5 py-1.5 text-xs border border-slate-200 rounded-lg bg-slate-50 font-medium">
+                            <option value="ALL" ${state.visitAreaFilter==='ALL'?'selected':''}>Semua Area</option>
+                            <option value="Dalam Kota Bandung" ${state.visitAreaFilter==='Dalam Kota Bandung'?'selected':''}>Dalam Kota Bandung</option>
+                            <option value="Luar Kota Bandung" ${state.visitAreaFilter==='Luar Kota Bandung'?'selected':''}>Luar Kota Bandung</option>
+                        </select>
+                        ${isOwner ? `<button onclick="openVisitModal()" class="px-3 py-1.5 bg-navy-900 hover:bg-navy-800 text-white text-xs font-semibold rounded-lg"><i class="fa-solid fa-plus mr-1"></i>Tambah Lokasi</button>` : ''}
+                        <div class="flex bg-slate-100 p-1 rounded-xl text-xs font-semibold">
+                            <button onclick="state.visitViewMode='checklist'; navigate('field-visits')" class="px-3 py-1.5 rounded-lg ${state.visitViewMode==='checklist'?'bg-white text-navy-900 shadow-sm':'text-slate-500'}">Checklist</button>
+                            <button onclick="state.visitViewMode='table'; navigate('field-visits')" class="px-3 py-1.5 rounded-lg ${state.visitViewMode==='table'?'bg-white text-navy-900 shadow-sm':'text-slate-500'}">Tabel</button>
+                            <button onclick="state.visitViewMode='calendar'; navigate('field-visits')" class="px-3 py-1.5 rounded-lg ${state.visitViewMode==='calendar'?'bg-white text-navy-900 shadow-sm':'text-slate-500'}">Kalender</button>
+                        </div>
                     </div>
                 </div>
 
                 ${state.visitViewMode === 'checklist' ? `
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-                    ${state.fieldVisits.map(v => {
+                    ${filtered.map(v => {
                         const checked = v.status === 'Visited';
                         return `
                         <div class="bg-white rounded-2xl p-4 shadow-sm border ${checked?'border-teal-300 bg-teal-50/30':'border-slate-200'} flex items-start gap-3">
                             <input type="checkbox" ${checked?'checked':''} onchange="toggleVisit('${v.id}', this.checked)" class="w-5 h-5 mt-0.5 accent-teal-600 rounded cursor-pointer">
                             <div class="flex-1 min-w-0">
                                 <div class="flex justify-between items-start gap-2">
-                                    <h4 class="text-sm font-bold ${checked?'text-teal-800 line-through':'text-navy-900'}">${v.location}</h4>
+                                    <div>
+                                        <span class="text-[9px] font-bold px-1.5 py-0.5 rounded ${v.area==='Dalam Kota Bandung'?'bg-indigo-50 text-indigo-700':'bg-orange-50 text-orange-700'}">${v.area}</span>
+                                        <h4 class="text-sm font-bold mt-0.5 ${checked?'text-teal-800 line-through':'text-navy-900'}">${v.location}</h4>
+                                    </div>
                                     <span class="px-2 py-0.5 text-[10px] font-bold rounded-full ${checked?'bg-emerald-100 text-emerald-700':v.status==='Scheduled'?'bg-blue-100 text-blue-700':v.status==='Rescheduled'?'bg-amber-100 text-amber-700':'bg-slate-100 text-slate-600'}">${v.status}</span>
                                 </div>
                                 <p class="text-[11px] text-slate-500 mt-0.5"><i class="fa-solid fa-location-dot mr-1 text-teal-600"></i>${v.address}</p>
@@ -1115,12 +1308,12 @@
                 <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-x-auto">
                     <table class="w-full text-left text-xs">
                         <thead class="bg-slate-50 text-slate-500 uppercase text-[10px] border-b border-slate-200">
-                            <tr><th class="px-4 py-3">Lokasi</th><th class="px-4 py-3">PIC</th><th class="px-4 py-3">Target</th><th class="px-4 py-3">Aktual</th><th class="px-4 py-3">Status</th></tr>
+                            <tr><th class="px-4 py-3">Lokasi & Area</th><th class="px-4 py-3">PIC</th><th class="px-4 py-3">Target</th><th class="px-4 py-3">Aktual</th><th class="px-4 py-3">Status</th></tr>
                         </thead>
                         <tbody class="divide-y divide-slate-100">
-                            ${state.fieldVisits.map(v => `
+                            ${filtered.map(v => `
                             <tr class="hover:bg-slate-50">
-                                <td class="px-4 py-3"><div class="font-bold text-navy-900">${v.location}</div><div class="text-[10px] text-slate-500">${v.address}</div></td>
+                                <td class="px-4 py-3"><div class="font-bold text-navy-900">${v.location}</div><div class="text-[10px] text-slate-500">${v.area} • ${v.address}</div></td>
                                 <td class="px-4 py-3">${v.pic}</td>
                                 <td class="px-4 py-3">${v.targetDate}</td>
                                 <td class="px-4 py-3">${v.actualDate || '-'}</td>
@@ -1137,7 +1330,7 @@
                         ${Array.from({length: 31}, (_, i) => {
                             const day = String(i+1).padStart(2,'0');
                             const dateStr = `2027-01-${day}`;
-                            const hits = state.fieldVisits.filter(v => v.targetDate === dateStr);
+                            const hits = filtered.filter(v => v.targetDate === dateStr);
                             return `
                             <div class="min-h-[68px] p-1.5 rounded-xl border ${hits.length?'border-teal-300 bg-teal-50/40':'border-slate-100 bg-slate-50/40'} text-left">
                                 <span class="text-[10px] font-bold text-slate-500">${i+1}</span>
@@ -1149,13 +1342,36 @@
             </div>`;
         }
 
-        function toggleVisit(id, isChecked) {
-            const v = state.fieldVisits.find(x => x.id === id);
-            if (!v) return;
-            v.status = isChecked ? 'Visited' : 'Not Visited';
-            v.actualDate = isChecked ? '2027-01-01' : '';
+        function openVisitModal() {
+            if (state.currentUser.role !== 'Owner') {
+                showToast('Hanya Owner yang dapat menambahkan lokasi kunjungan');
+                return;
+            }
+            document.getElementById('vst-pic').innerHTML = state.team.map(t => `<option value="${t.name}">${t.name}</option>`).join('');
+            document.getElementById('visit-modal').classList.remove('hidden');
+            document.getElementById('visit-modal').classList.add('flex');
+        }
+        function closeVisitModal() {
+            document.getElementById('visit-modal').classList.add('hidden');
+            document.getElementById('visit-modal').classList.remove('flex');
+        }
+        function saveVisitLocation(e) {
+            e.preventDefault();
+            state.fieldVisits.unshift({
+                id: 'VST-' + String(Date.now()).slice(-3),
+                month: '2027-01',
+                area: document.getElementById('vst-area').value,
+                location: document.getElementById('vst-location').value.trim(),
+                address: document.getElementById('vst-address').value.trim(),
+                pic: document.getElementById('vst-pic').value,
+                targetDate: document.getElementById('vst-date').value,
+                actualDate: '',
+                status: 'Scheduled',
+                notes: document.getElementById('vst-notes').value.trim()
+            });
+            closeVisitModal();
             navigate('field-visits');
-            showToast(`${v.location} ditandai sebagai ${v.status}`);
+            showToast('Lokasi kunjungan baru ditambahkan');
         }
 
         // ---- 6. REPORTS & EMAIL INTEGRATION ----
@@ -1164,14 +1380,48 @@
             <div class="space-y-4 fade-in">
                 <div class="bg-gradient-to-r from-navy-900 to-navy-800 text-white rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4 shadow-md">
                     <div>
-                        <span class="px-2 py-0.5 bg-teal-500/20 text-teal-300 text-[10px] font-bold rounded-full border border-teal-400/30">EMAIL INTEGRATION ACTIVE</span>
-                        <h3 class="text-base font-bold mt-2">Inbox Laporan: reports@projectflow.co.id</h3>
-                        <p class="text-xs text-slate-300 mt-0.5">Lampiran PDF, DOCX, XLSX, PPTX, JPG, PNG dikategorikan otomatis berdasarkan email pengirim.</p>
+                        <span class="px-2 py-0.5 bg-teal-500/20 text-teal-300 text-[10px] font-bold rounded-full border border-teal-400/30">GOOGLE DRIVE & EMAIL CONNECTED</span>
+                        <h3 class="text-base font-bold mt-2">Inbox Laporan: reports@jnanaconsultant.co.id</h3>
+                        <p class="text-xs text-slate-300 mt-0.5">Upload dokumen, isi Laporan Visit, atau Laporan Program & Project langsung dari ponsel.</p>
                     </div>
-                    <button onclick="openReportModal()" class="px-4 py-2.5 bg-teal-500 hover:bg-teal-600 text-white text-xs font-bold rounded-xl shadow transition">
-                        <i class="fa-solid fa-cloud-arrow-up mr-1.5"></i> Upload / Simulasi Email Masuk
-                    </button>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="openLaporanVisitModal()" class="px-3.5 py-2 bg-teal-500 hover:bg-teal-600 text-white text-xs font-bold rounded-xl shadow transition">
+                            <i class="fa-solid fa-clipboard-check mr-1.5"></i> Laporan Visit
+                        </button>
+                        <button onclick="openLaporanProgramModal()" class="px-3.5 py-2 bg-white/10 hover:bg-white/20 text-white border border-white/20 text-xs font-bold rounded-xl shadow transition">
+                            <i class="fa-solid fa-diagram-project mr-1.5"></i> Laporan Program
+                        </button>
+                        <button onclick="openReportModal()" class="px-3.5 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-xl shadow transition">
+                            <i class="fa-solid fa-cloud-arrow-up mr-1.5"></i> Upload / Email
+                        </button>
+                    </div>
                 </div>
+
+                ${state.visitReports.length ? `
+                <div class="bg-white rounded-2xl p-4 shadow-sm border border-teal-200 space-y-2">
+                    <h4 class="font-bold text-navy-900 text-xs uppercase tracking-wider"><i class="fa-solid fa-clipboard-check text-teal-600 mr-1.5"></i>Laporan Visit Terbaru (${state.visitReports.length})</h4>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+                        ${state.visitReports.map(vr => `
+                        <div class="p-3 rounded-xl bg-teal-50/40 border border-teal-100">
+                            <div class="flex justify-between font-bold text-navy-900"><span>${vr.location}</span><span class="text-teal-700">${vr.brand}</span></div>
+                            <p class="text-[11px] text-slate-600 mt-1"><strong>Temuan:</strong> ${vr.temuan || '-'} • <strong>Follow Up:</strong> ${vr.followup || '-'}</p>
+                            <p class="text-[10px] text-slate-400 mt-1">Oleh ${vr.sender} • ${vr.date}</p>
+                        </div>`).join('')}
+                    </div>
+                </div>` : ''}
+
+                ${state.programReports.length ? `
+                <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-2">
+                    <h4 class="font-bold text-navy-900 text-xs uppercase tracking-wider"><i class="fa-solid fa-diagram-project text-navy-700 mr-1.5"></i>Laporan Program & Project Terbaru (${state.programReports.length})</h4>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+                        ${state.programReports.map(pr => `
+                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                            <div class="flex justify-between font-bold text-navy-900"><span>${pr.program}</span><span class="text-slate-500">${pr.location}</span></div>
+                            <p class="text-[11px] text-slate-600 mt-1"><strong>Petugas:</strong> ${pr.karyawan} • <strong>Kondisi:</strong> ${pr.kondisi}</p>
+                            <p class="text-[10px] text-slate-400 mt-1">Oleh ${pr.sender} • ${pr.date}</p>
+                        </div>`).join('')}
+                    </div>
+                </div>` : ''}
 
                 <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-x-auto">
                     <table class="w-full text-left text-xs">
@@ -1201,63 +1451,66 @@
             </div>`;
         }
 
-        // ---- 7. ANALYTICS ----
-        function renderAnalytics(el) {
-            el.innerHTML = `
-            <div class="space-y-5 fade-in">
-                <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                    <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
-                        <h3 class="font-bold text-navy-900 text-sm mb-3">Stacked Performance Per Proyek</h3>
-                        <div class="h-64 relative"><canvas id="an-stacked"></canvas></div>
-                    </div>
-                    <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
-                        <h3 class="font-bold text-navy-900 text-sm mb-3">Tren Laporan Masuk Bulanan</h3>
-                        <div class="h-64 relative"><canvas id="an-reports"></canvas></div>
-                    </div>
-                </div>
-                <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 flex flex-wrap justify-between items-center gap-3">
-                    <div>
-                        <h3 class="font-bold text-navy-900 text-sm">Siap untuk Laporan Manajemen?</h3>
-                        <p class="text-xs text-slate-500">Unduh ringkasan performa proyek, tim, dan kunjungan lapangan.</p>
-                    </div>
-                    <button onclick="openExportModal()" class="px-4 py-2 bg-navy-900 text-white text-xs font-semibold rounded-xl hover:bg-navy-800">
-                        <i class="fa-solid fa-download mr-1.5"></i> Buka Menu Export
-                    </button>
-                </div>
-            </div>`;
+        function openLaporanVisitModal() {
+            document.getElementById('laporan-visit-modal').classList.remove('hidden');
+            document.getElementById('laporan-visit-modal').classList.add('flex');
+        }
+        function closeLaporanVisitModal() {
+            document.getElementById('laporan-visit-modal').classList.add('hidden');
+            document.getElementById('laporan-visit-modal').classList.remove('flex');
+        }
+        function saveLaporanVisit(e) {
+            e.preventDefault();
+            state.visitReports.unshift({
+                id: 'VR-' + Date.now(),
+                location: document.getElementById('lv-location').value.trim(),
+                brand: document.getElementById('lv-brand').value,
+                temuan: document.getElementById('lv-temuan').value.trim(),
+                followup: document.getElementById('lv-followup').value.trim(),
+                catatan: document.getElementById('lv-catatan').value.trim(),
+                sender: state.currentUser.name,
+                date: '2027-01-01'
+            });
+            closeLaporanVisitModal();
+            navigate('reports');
+            showToast('Laporan Visit berhasil disimpan');
+        }
 
-            activeCharts.push(new Chart(document.getElementById('an-stacked'), {
-                type: 'bar',
-                data: {
-                    labels: state.projects.map(p => p.name.split(' ').slice(0,2).join(' ')),
-                    datasets: [
-                        { label: 'Selesai', data: [12, 8, 5, 14], backgroundColor: '#0d9488' },
-                        { label: 'Proses', data: [4, 6, 4, 2], backgroundColor: '#1e3a5f' },
-                        { label: 'Overdue', data: [1, 1, 3, 0], backgroundColor: '#ef4444' }
-                    ]
-                },
-                options: { responsive: true, maintainAspectRatio: false, scales: { x: { stacked: true }, y: { stacked: true } } }
-            }));
-
-            activeCharts.push(new Chart(document.getElementById('an-reports'), {
-                type: 'line',
-                data: {
-                    labels: ['Agu', 'Sep', 'Okt', 'Nov', 'Des', 'Jan 27'],
-                    datasets: [{ label: 'Laporan Masuk', data: [14, 19, 22, 27, 31, 18], borderColor: '#0d9488', backgroundColor: 'rgba(13,148,136,0.12)', fill: true, tension: 0.3 }]
-                },
-                options: { responsive: true, maintainAspectRatio: false }
-            }));
+        function openLaporanProgramModal() {
+            document.getElementById('laporan-program-modal').classList.remove('hidden');
+            document.getElementById('laporan-program-modal').classList.add('flex');
+        }
+        function closeLaporanProgramModal() {
+            document.getElementById('laporan-program-modal').classList.add('hidden');
+            document.getElementById('laporan-program-modal').classList.remove('flex');
+        }
+        function saveLaporanProgram(e) {
+            e.preventDefault();
+            state.programReports.unshift({
+                id: 'PR-' + Date.now(),
+                location: document.getElementById('lp-location').value.trim(),
+                kondisi: document.getElementById('lp-kondisi').value.trim(),
+                program: document.getElementById('lp-program').value.trim(),
+                karyawan: document.getElementById('lp-karyawan').value.trim(),
+                alur: document.getElementById('lp-alur').value.trim(),
+                feedback: document.getElementById('lp-feedback').value.trim(),
+                sender: state.currentUser.name,
+                date: '2027-01-01'
+            });
+            closeLaporanProgramModal();
+            navigate('reports');
+            showToast('Laporan Program & Project berhasil disimpan');
         }
 
         // ---- 8. TEAM MANAGEMENT ----
         function renderTeam(el) {
-            const isAdmin = state.currentUser.role === 'Super Admin';
+            const isAdmin = state.currentUser.role === 'Owner';
             el.innerHTML = `
             <div class="space-y-4 fade-in">
                 <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex flex-wrap justify-between items-center gap-3">
                     <div>
                         <h3 class="font-bold text-navy-900 text-sm">Struktur Anggota Tim (${state.team.length})</h3>
-                        <p class="text-[11px] text-slate-500">${isAdmin ? 'Anda memiliki akses Super Admin untuk menambah, mengedit, atau menghapus anggota tim.' : 'Hanya Super Admin yang dapat mengelola (tambah/edit/hapus) anggota tim.'}</p>
+                        <p class="text-[11px] text-slate-500">${isAdmin ? 'Anda memiliki akses Owner untuk menambah, mengedit, atau menghapus anggota tim.' : 'Hanya Owner yang dapat mengelola (tambah/edit/hapus) anggota tim.'}</p>
                     </div>
                     ${isAdmin ? `
                         <button onclick="openTeamModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold bg-teal-600 hover:bg-teal-700 text-white rounded-xl shadow-sm transition">
@@ -1276,6 +1529,7 @@
                             <p class="text-xs text-slate-600 truncate">${t.position}</p>
                             <p class="text-[10px] text-slate-500 truncate">${t.dept}</p>
                             <p class="text-[10px] text-slate-400 truncate">${t.email}</p>
+                            ${t.wa ? `<p class="text-[10px] text-emerald-600 truncate"><i class="fa-brands fa-whatsapp mr-1"></i>${t.wa}</p>` : ''}
                             <span class="inline-block mt-1.5 px-2 py-0.5 text-[10px] font-bold rounded-full bg-teal-50 text-teal-700 border border-teal-200">${t.role}</span>
                         </div>
                         ${isAdmin ? `
@@ -1294,8 +1548,8 @@
         }
 
         function openTeamModal(id = null) {
-            if (state.currentUser.role !== 'Super Admin') {
-                showToast('Akses ditolak: Hanya Super Admin yang dapat mengelola tim');
+            if (state.currentUser.role !== 'Owner') {
+                showToast('Akses ditolak: Hanya Owner yang dapat mengelola tim');
                 return;
             }
             const m = document.getElementById('team-modal');
@@ -1306,6 +1560,7 @@
                 document.getElementById('team-id').value = t.id;
                 document.getElementById('team-name').value = t.name;
                 document.getElementById('team-email').value = t.email;
+                document.getElementById('team-wa').value = t.wa || '';
                 document.getElementById('team-position').value = t.position;
                 document.getElementById('team-dept').value = t.dept;
                 document.getElementById('team-role').value = t.role;
@@ -1326,12 +1581,13 @@
 
         function saveTeamMember(e) {
             e.preventDefault();
-            if (state.currentUser.role !== 'Super Admin') return;
+            if (state.currentUser.role !== 'Owner') return;
             const id = document.getElementById('team-id').value;
             const name = document.getElementById('team-name').value.trim();
             const payload = {
                 name,
                 email: document.getElementById('team-email').value.trim(),
+                wa: document.getElementById('team-wa').value.trim(),
                 position: document.getElementById('team-position').value.trim(),
                 dept: document.getElementById('team-dept').value.trim(),
                 role: document.getElementById('team-role').value,
@@ -1354,8 +1610,8 @@
         }
 
         function deleteTeamMember(id) {
-            if (state.currentUser.role !== 'Super Admin') {
-                showToast('Akses ditolak: Hanya Super Admin yang dapat menghapus anggota');
+            if (state.currentUser.role !== 'Owner') {
+                showToast('Akses ditolak: Hanya Owner yang dapat menghapus anggota');
                 return;
             }
             const member = state.team.find(t => t.id === id);
@@ -1367,14 +1623,14 @@
 
         // ---- 9. SETTINGS ----
         function renderSettings(el) {
-            const isAdmin = state.currentUser.role === 'Super Admin';
+            const isAdmin = state.currentUser.role === 'Owner';
             el.innerHTML = `
             <div class="max-w-2xl space-y-4 fade-in">
                 <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-4">
                     <div class="flex items-center justify-between border-b border-slate-100 pb-2">
                         <h3 class="font-bold text-navy-900 text-sm">Logo & Branding Perusahaan</h3>
                         <span class="px-2 py-0.5 text-[10px] font-bold rounded-full ${isAdmin ? 'bg-teal-50 text-teal-700 border border-teal-200' : 'bg-slate-100 text-slate-500'}">
-                            ${isAdmin ? 'Akses Super Admin' : 'Hanya Super Admin'}
+                            ${isAdmin ? 'Akses Owner' : 'Hanya Owner'}
                         </span>
                     </div>
                     <div class="flex flex-col sm:flex-row items-center gap-4">
@@ -1394,19 +1650,19 @@
                                     </button>
                                 </div>
                             ` : `
-                                <p class="text-slate-500"><i class="fa-solid fa-lock mr-1.5 text-slate-400"></i>Hanya pengguna dengan role <strong>Super Admin</strong> yang dapat mengunggah atau mengubah tampilan logo perusahaan.</p>
+                                <p class="text-slate-500"><i class="fa-solid fa-lock mr-1.5 text-slate-400"></i>Hanya pengguna dengan role <strong>Owner</strong> yang dapat mengunggah atau mengubah tampilan logo perusahaan.</p>
                             `}
                         </div>
                     </div>
                 </div>
                 <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-4">
-                    <h3 class="font-bold text-navy-900 text-sm border-b border-slate-100 pb-2">Integrasi Akun Perusahaan</h3>
+                    <h3 class="font-bold text-navy-900 text-sm border-b border-slate-100 pb-2">Integrasi Akun Google Drive Konsultan</h3>
                     <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-100">
-                        <div class="flex items-center gap-3"><i class="fa-brands fa-google text-red-500 text-lg"></i><div><p class="text-xs font-bold">Google Workspace SSO</p><p class="text-[10px] text-slate-500">Terhubung ke domain @projectflow.co.id</p></div></div>
-                        <span class="px-2.5 py-1 text-[10px] font-bold bg-emerald-100 text-emerald-700 rounded-full">Aktif</span>
+                        <div class="flex items-center gap-3"><i class="fa-brands fa-google-drive text-emerald-600 text-lg"></i><div><p class="text-xs font-bold">Google Drive Penyimpanan Laporan</p><p class="text-[10px] text-slate-500 truncate max-w-[200px]">${GDRIVE_URL}</p></div></div>
+                        <a href="${GDRIVE_URL}" target="_blank" class="px-2.5 py-1 text-[10px] font-bold bg-emerald-100 text-emerald-700 rounded-full hover:bg-emerald-200">Buka Drive</a>
                     </div>
                     <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-100">
-                        <div class="flex items-center gap-3"><i class="fa-brands fa-microsoft text-blue-600 text-lg"></i><div><p class="text-xs font-bold">Microsoft 365 & Outlook Mail</p><p class="text-[10px] text-slate-500">Auto-sinkronisasi email laporan masuk</p></div></div>
+                        <div class="flex items-center gap-3"><i class="fa-solid fa-envelope text-blue-600 text-lg"></i><div><p class="text-xs font-bold">Email & WhatsApp Notifikasi</p><p class="text-[10px] text-slate-500">Terhubung ke kontak Team Management</p></div></div>
                         <span class="px-2.5 py-1 text-[10px] font-bold bg-emerald-100 text-emerald-700 rounded-full">Aktif</span>
                     </div>
                 </div>
@@ -1422,18 +1678,9 @@
             </div>`;
         }
 
-        function applyCompanyLogo() {
-            const loginImg = document.getElementById('login-logo-img');
-            const sidebarImg = document.getElementById('sidebar-logo-img');
-            const previewImg = document.getElementById('settings-logo-preview');
-            if (loginImg) loginImg.src = state.companyLogo;
-            if (sidebarImg) sidebarImg.src = state.companyLogo;
-            if (previewImg) previewImg.src = state.companyLogo;
-        }
-
         function handleLogoUpload(event) {
-            if (state.currentUser.role !== 'Super Admin') {
-                showToast('Akses ditolak: Hanya Super Admin yang dapat mengubah logo');
+            if (state.currentUser.role !== 'Owner') {
+                showToast('Akses ditolak: Hanya Owner yang dapat mengubah logo');
                 return;
             }
             const file = event.target.files[0];
@@ -1457,11 +1704,19 @@
         }
 
         function resetCompanyLogo() {
-            if (state.currentUser.role !== 'Super Admin') return;
+            if (state.currentUser.role !== 'Owner') return;
             state.companyLogo = DEFAULT_LOGO;
             localStorage.removeItem('pf_company_logo');
             applyCompanyLogo();
             showToast('Logo dikembalikan ke default');
+        }
+
+        function applyCompanyLogo() {
+            const ids = ['login-logo-img', 'sidebar-logo-img', 'settings-logo-preview'];
+            ids.forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.src = state.companyLogo;
+            });
         }
 
         // ---- MODALS & CRUD ----
@@ -1636,6 +1891,30 @@
 
         // Inisialisasi logo saat halaman dimuat
         applyCompanyLogo();
+
+        // ---- PWA SETUP (Installable on iPhone & Android) ----
+        (function setupPWA() {
+            try {
+                const manifest = {
+                    name: 'ProjectFlow – Jnana Consultant',
+                    short_name: 'ProjectFlow',
+                    start_url: '.',
+                    display: 'standalone',
+                    background_color: '#0b192c',
+                    theme_color: '#0b192c',
+                    description: 'Integrated Project Management & Field Visit Monitoring System',
+                    icons: [
+                        { src: 'Copy of Belajar menerima.png', sizes: '192x192', type: 'image/png' },
+                        { src: 'Copy of Belajar menerima.png', sizes: '512x512', type: 'image/png' }
+                    ]
+                };
+                const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+                const manifestLink = document.getElementById('pwa-manifest');
+                if (manifestLink) manifestLink.setAttribute('href', URL.createObjectURL(manifestBlob));
+            } catch (e) {
+                console.warn('PWA manifest setup skipped:', e);
+            }
+        })();
     </script>
 </body>
 </html>
