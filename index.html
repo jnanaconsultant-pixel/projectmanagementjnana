@@ -737,6 +737,134 @@
                 console.warn('Gagal menyimpan state ke localStorage:', e);
             }
         }
+
+        // ---- HELPER & AUTH FUNCTIONS ----
+        let activeCharts = [];
+        function destroyCharts() {
+            activeCharts.forEach(c => { try { c.destroy(); } catch (e) {} });
+            activeCharts = [];
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toast-msg');
+            if (!toast || !toastMsg) return;
+            toastMsg.textContent = msg;
+            toast.classList.remove('hidden');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => toast.classList.add('hidden'), 3000);
+        }
+
+        function toggleSidebar(open) {
+            const sb = document.getElementById('sidebar');
+            const bd = document.getElementById('sidebar-backdrop');
+            if (!sb || !bd) return;
+            if (open) {
+                sb.classList.remove('-translate-x-full');
+                bd.classList.remove('hidden');
+            } else {
+                sb.classList.add('-translate-x-full');
+                bd.classList.add('hidden');
+            }
+        }
+
+        function isOverdue(deadline, status) {
+            if (!deadline || status === 'Completed' || status === 'Cancelled') return false;
+            return new Date(deadline) < new Date('2027-01-02');
+        }
+
+        function getPicAvatar(picName) {
+            const found = state.team.find(t => t.name === picName);
+            return found ? found.avatar : `https://ui-avatars.com/api/?name=${encodeURIComponent(picName || 'User')}&background=0d9488&color=fff`;
+        }
+
+        function priorityBadge(p) {
+            const map = {
+                'Critical': 'bg-red-100 text-red-700',
+                'High': 'bg-orange-100 text-orange-700',
+                'Medium': 'bg-amber-100 text-amber-700',
+                'Low': 'bg-slate-100 text-slate-600'
+            };
+            return `<span class="px-2 py-0.5 text-[10px] font-bold rounded-full ${map[p] || 'bg-slate-100 text-slate-600'}">${p}</span>`;
+        }
+
+        function statusBadge(s) {
+            const map = {
+                'To Do': 'bg-slate-100 text-slate-700',
+                'Urgent': 'bg-red-100 text-red-700',
+                'On Progress': 'bg-blue-100 text-blue-700',
+                'Pending': 'bg-amber-100 text-amber-700',
+                'Under Review': 'bg-purple-100 text-purple-700',
+                'Completed': 'bg-emerald-100 text-emerald-700',
+                'Cancelled': 'bg-slate-200 text-slate-500'
+            };
+            return `<span class="px-2 py-0.5 text-[10px] font-bold rounded-full ${map[s] || 'bg-slate-100 text-slate-700'}">${s}</span>`;
+        }
+
+        function enterApp() {
+            document.getElementById('login-screen').classList.add('hidden');
+            document.getElementById('app-shell').classList.remove('hidden');
+            document.getElementById('sidebar-name').textContent = state.currentUser.name;
+            document.getElementById('sidebar-role').textContent = state.currentUser.role;
+            document.getElementById('sidebar-avatar').src = state.currentUser.avatar;
+            const addTaskBtn = document.getElementById('header-add-task-btn');
+            if (addTaskBtn) addTaskBtn.classList.toggle('hidden', state.currentUser.role !== 'Owner');
+            applyCompanyLogo();
+            renderNotifications();
+            navigate('dashboard');
+        }
+
+        function loginWithSSO(provider) {
+            state.currentUser = {
+                name: 'Jnana Consultant',
+                email: 'jnana.consultant@gmail.com',
+                role: 'Owner',
+                position: 'Owner & Principal Consultant',
+                department: 'Jnana Consultant',
+                avatar: 'https://ui-avatars.com/api/?name=Jnana+Consultant&background=0d9488&color=fff'
+            };
+            saveState();
+            enterApp();
+            showToast(`Berhasil masuk via ${provider}`);
+        }
+
+        function handleManualLogin(e) {
+            e.preventDefault();
+            const email = document.getElementById('login-email').value.trim();
+            const role = document.getElementById('login-role').value;
+            const found = state.team.find(t => t.email.toLowerCase() === email.toLowerCase());
+            if (found) {
+                state.currentUser = {
+                    name: found.name,
+                    email: found.email,
+                    role: role || found.role,
+                    position: found.position,
+                    department: found.dept,
+                    avatar: found.avatar
+                };
+            } else {
+                const displayName = email.split('@')[0].replace(/[._-]/g, ' ');
+                state.currentUser = {
+                    name: email.toLowerCase() === 'jnana.consultant@gmail.com' ? 'Jnana Consultant' : displayName,
+                    email,
+                    role,
+                    position: role === 'Owner' ? 'Owner & Principal Consultant' : 'Team Member',
+                    department: 'Jnana Consultant',
+                    avatar: `https://ui-avatars.com/api/?name=${encodeURIComponent(displayName)}&background=0d9488&color=fff`
+                };
+            }
+            saveState();
+            enterApp();
+            showToast(`Selamat datang, ${state.currentUser.name}`);
+        }
+
+        function logout() {
+            destroyCharts();
+            document.getElementById('app-shell').classList.add('hidden');
+            document.getElementById('login-screen').classList.remove('hidden');
+            showToast('Anda telah keluar dari aplikasi');
+        }
+
         function navigate(page) {
             state.currentPage = page;
             toggleSidebar(false);
