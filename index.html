@@ -186,9 +186,9 @@
             <!-- Logged-in User Card -->
             <div class="p-3 border-t border-navy-800 bg-navy-900/80">
                 <div class="flex items-center gap-3 p-2 rounded-xl bg-navy-800/60">
-                    <img id="sidebar-avatar" src="https://ui-avatars.com/api/?name=Budi+Santoso&background=0d9488&color=fff" alt="User" class="w-9 h-9 rounded-full object-cover border border-teal-400">
+                    <img id="sidebar-avatar" src="https://ui-avatars.com/api/?name=Jnana+Consultant&background=0d9488&color=fff" alt="User" class="w-9 h-9 rounded-full object-cover border border-teal-400">
                     <div class="flex-1 min-w-0">
-                        <p id="sidebar-name" class="text-xs font-semibold text-white truncate">Budi Santoso</p>
+                        <p id="sidebar-name" class="text-xs font-semibold text-white truncate">Jnana Consultant</p>
                         <p id="sidebar-role" class="text-[10px] text-teal-400 truncate">Owner</p>
                     </div>
                     <button onclick="logout()" title="Keluar" class="text-slate-400 hover:text-red-400 p-1.5 transition">
@@ -528,9 +528,63 @@
                         <textarea id="lv-catatan" rows="2" class="w-full px-3 py-2 border border-slate-200 rounded-xl"></textarea>
                     </div>
                 </div>
+                <div class="p-3 bg-teal-50/50 rounded-xl border border-teal-200 space-y-2">
+                    <label class="block font-bold text-navy-900 uppercase tracking-wider text-[10px]"><i class="fa-solid fa-photo-film text-teal-600 mr-1.5"></i>Unggah Foto & Video Dokumentasi</label>
+                    <input id="lv-media" type="file" accept="image/*,video/*" multiple class="w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-teal-600 file:text-white hover:file:bg-teal-700 cursor-pointer">
+                    <p class="text-[10px] text-slate-500">Mendukung format JPG, PNG, MP4, MOV (bisa pilih lebih dari satu file).</p>
+                </div>
                 <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
                     <button type="button" onclick="closeLaporanVisitModal()" class="px-4 py-2 font-semibold text-slate-600 bg-slate-100 rounded-xl">Batal</button>
                     <button type="submit" class="px-5 py-2 font-semibold text-white bg-teal-600 hover:bg-teal-700 rounded-xl shadow">Simpan Laporan Visit</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== PROJECT ADD MODAL (OWNER) ==================== -->
+    <div id="project-modal" class="fixed inset-0 bg-slate-900/60 z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden fade-in">
+            <div class="px-6 py-4 bg-navy-900 text-white flex justify-between items-center">
+                <h3 class="font-bold text-base"><i class="fa-solid fa-folder-plus text-teal-400 mr-2"></i>Tambah Proyek Baru</h3>
+                <button onclick="closeProjectModal()" class="text-slate-300 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <form onsubmit="saveProject(event)" class="p-6 space-y-3.5 text-sm">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Proyek *</label>
+                    <input id="prj-name" required type="text" placeholder="Contoh: Audit Operasional Q1 2027" class="w-full px-3 py-2 border border-slate-200 rounded-xl focus:ring-2 focus:ring-teal-500 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Klien *</label>
+                    <input id="prj-client" required type="text" placeholder="Contoh: PT Maju Bersama" class="w-full px-3 py-2 border border-slate-200 rounded-xl focus:ring-2 focus:ring-teal-500 focus:outline-none">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Anggaran / Budget</label>
+                        <input id="prj-budget" type="text" placeholder="Rp 100 Jt" class="w-full px-3 py-2 border border-slate-200 rounded-xl focus:ring-2 focus:ring-teal-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Deadline *</label>
+                        <input id="prj-deadline" required type="date" value="2027-03-30" class="w-full px-3 py-2 border border-slate-200 rounded-xl focus:ring-2 focus:ring-teal-500 focus:outline-none">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Status</label>
+                        <select id="prj-status" class="w-full px-3 py-2 border border-slate-200 rounded-xl bg-white">
+                            <option value="On Track">On Track</option>
+                            <option value="At Risk">At Risk</option>
+                            <option value="Finishing">Finishing</option>
+                            <option value="Completed">Completed</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Progres (%)</label>
+                        <input id="prj-progress" type="number" min="0" max="100" value="0" class="w-full px-3 py-2 border border-slate-200 rounded-xl">
+                    </div>
+                </div>
+                <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+                    <button type="button" onclick="closeProjectModal()" class="px-4 py-2 text-xs font-semibold text-slate-600 bg-slate-100 rounded-xl">Batal</button>
+                    <button type="submit" class="px-5 py-2 text-xs font-semibold text-white bg-teal-600 hover:bg-teal-700 rounded-xl shadow">Simpan Proyek</button>
                 </div>
             </form>
         </div>
@@ -620,15 +674,17 @@
         // ---- STATE & MOCK DATABASE ----
         const DEFAULT_LOGO = 'Copy of Belajar menerima.png';
         const GDRIVE_URL = 'https://drive.google.com/drive/u/0/my-drive';
-        const state = {
+        const STORAGE_KEY = 'pf_jnana_state_v2';
+
+        const defaultState = {
             companyLogo: localStorage.getItem('pf_company_logo') || DEFAULT_LOGO,
             currentUser: {
-                name: 'Budi Santoso',
+                name: 'Jnana Consultant',
                 email: 'jnana.consultant@gmail.com',
                 role: 'Owner',
                 position: 'Owner & Principal Consultant',
                 department: 'Jnana Consultant',
-                avatar: 'https://ui-avatars.com/api/?name=Budi+Santoso&background=0d9488&color=fff'
+                avatar: 'https://ui-avatars.com/api/?name=Jnana+Consultant&background=0d9488&color=fff'
             },
             currentPage: 'dashboard',
             searchQuery: '',
@@ -636,181 +692,49 @@
             visitAreaFilter: 'ALL',
             visitMonth: '2027-01',
             kanbanFilter: { project: 'ALL', pic: 'ALL', priority: 'ALL' },
-            projects: [
-                { id: 'PRJ-01', name: 'Ekspansi Fiber Jabar', client: 'PT Telko Nusantara', progress: 78, status: 'On Track', budget: 'Rp 450 Jt', deadline: '2027-03-30' },
-                { id: 'PRJ-02', name: 'Upgrade Server Data Center', client: 'Bank Mandiri Regional', progress: 62, status: 'On Track', budget: 'Rp 820 Jt', deadline: '2027-02-28' },
-                { id: 'PRJ-03', name: 'Audit K3 & Site Inspection', client: 'Internal Corporate', progress: 45, status: 'At Risk', budget: 'Rp 120 Jt', deadline: '2027-01-31' },
-                { id: 'PRJ-04', name: 'Implementasi ERP Gudang', client: 'PT Logistik Prima', progress: 91, status: 'Finishing', budget: 'Rp 310 Jt', deadline: '2027-01-25' }
-            ],
+            projects: [],
             team: [
-                { id: 'USR-01', name: 'Budi Santoso', email: 'jnana.consultant@gmail.com', wa: '081122334455', position: 'Owner & Principal Consultant', dept: 'Manajemen', role: 'Owner', avatar: 'https://ui-avatars.com/api/?name=Budi+Santoso&background=0d9488&color=fff' },
-                { id: 'USR-02', name: 'Siti Rahma', email: 'siti.rahma@jnanaconsultant.co.id', wa: '081234567801', position: 'Field Consultant', dept: 'Lapangan', role: 'Team Member', avatar: 'https://ui-avatars.com/api/?name=Siti+Rahma&background=1e3a5f&color=fff' },
-                { id: 'USR-03', name: 'Andi Wijaya', email: 'andi.wijaya@jnanaconsultant.co.id', wa: '081234567802', position: 'Site Analyst', dept: 'Teknis', role: 'Team Member', avatar: 'https://ui-avatars.com/api/?name=Andi+Wijaya&background=0284c7&color=fff' },
-                { id: 'USR-04', name: 'Dewi Lestari', email: 'dewi.lestari@jnanaconsultant.co.id', wa: '081234567803', position: 'QA & Report Analyst', dept: 'Operasional', role: 'Team Member', avatar: 'https://ui-avatars.com/api/?name=Dewi+Lestari&background=7c3aed&color=fff' },
-                { id: 'USR-05', name: 'Rizky Pratama', email: 'rizky.pratama@jnanaconsultant.co.id', wa: '081234567804', position: 'Operations Consultant', dept: 'Operasional', role: 'Team Member', avatar: 'https://ui-avatars.com/api/?name=Rizky+Pratama&background=0f766e&color=fff' }
+                { id: 'USR-01', name: 'Jnana Consultant', email: 'jnana.consultant@gmail.com', wa: '081122334455', position: 'Owner & Principal Consultant', dept: 'Manajemen', role: 'Owner', avatar: 'https://ui-avatars.com/api/?name=Jnana+Consultant&background=0d9488&color=fff' }
             ],
-            tasks: [
-                {
-                    id: 'TSK-101', title: 'Survey Titik Fiber Optic Sukajadi', project: 'Ekspansi Fiber Jabar', pic: 'Andi Wijaya',
-                    start: '2027-01-01', deadline: '2027-01-05', priority: 'High', status: 'On Progress', progress: 65,
-                    desc: 'Pengecekan tiang eksisting dan jalur galian untuk 12 titik distribusi.',
-                    checklist: [{text:'Izin RT/RW', done:true}, {text:'Ukur jarak kabel', done:true}, {text:'Foto koordinat', done:false}],
-                    comments: 3, attachments: 2, history: ['Dibuat oleh Budi Santoso (1 Jan 2027)']
-                },
-                {
-                    id: 'TSK-102', title: 'Konfigurasi Firewall Core Switch', project: 'Upgrade Server Data Center', pic: 'Rizky Pratama',
-                    start: '2026-12-26', deadline: '2026-12-30', priority: 'Critical', status: 'Urgent', progress: 80,
-                    desc: 'Migrasi rule keamanan lama ke perangkat baru dengan zero downtime.',
-                    checklist: [{text:'Backup config', done:true}, {text:'Testing failover', done:false}],
-                    comments: 5, attachments: 1, history: ['Dipindah ke Urgent oleh Budi Santoso (31 Des 2026)']
-                },
-                {
-                    id: 'TSK-103', title: 'Validasi Laporan K3 Site C', project: 'Audit K3 & Site Inspection', pic: 'Siti Rahma',
-                    start: '2027-01-02', deadline: '2027-01-12', priority: 'Medium', status: 'To Do', progress: 0,
-                    desc: 'Verifikasi kelengkapan APD dan sertifikasi operator di lapangan.',
-                    checklist: [{text:'Cek dokumen K3', done:false}, {text:'Tanda tangan manajer', done:false}],
-                    comments: 1, attachments: 0, history: ['Dibuat oleh Siti Rahma (2 Jan 2027)']
-                },
-                {
-                    id: 'TSK-104', title: 'User Acceptance Test Modul Stok', project: 'Implementasi ERP Gudang', pic: 'Dewi Lestari',
-                    start: '2026-12-20', deadline: '2027-01-03', priority: 'High', status: 'Under Review', progress: 90,
-                    desc: 'Uji coba alur barang masuk/keluar bersama tim gudang klien.',
-                    checklist: [{text:'Test inbound', done:true}, {text:'Test outbound', done:true}, {text:'Sign-off BA', done:false}],
-                    comments: 4, attachments: 3, history: ['Diubah ke Under Review oleh Dewi Lestari (1 Jan 2027)']
-                },
-                {
-                    id: 'TSK-105', title: 'Pengadaan UPS Cadangan 10KVA', project: 'Upgrade Server Data Center', pic: 'Budi Santoso',
-                    start: '2026-12-15', deadline: '2026-12-28', priority: 'Low', status: 'Completed', progress: 100,
-                    desc: 'Pembelian dan serah terima unit UPS ke ruang server.',
-                    checklist: [{text:'PO terbit', done:true}, {text:'Unit diterima', done:true}],
-                    comments: 2, attachments: 2, history: ['Selesai oleh Budi Santoso (27 Des 2026)']
-                },
-                {
-                    id: 'TSK-106', title: 'Koordinasi Vendor Penggalian', project: 'Ekspansi Fiber Jabar', pic: 'Siti Rahma',
-                    start: '2027-01-01', deadline: '2027-01-10', priority: 'Medium', status: 'Pending', progress: 30,
-                    desc: 'Menunggu persetujuan jadwal kerja malam dari Dinas Bina Marga.',
-                    checklist: [{text:'Kirim surat izin', done:true}, {text:'Terima balasan', done:false}],
-                    comments: 2, attachments: 1, history: ['Dipindah ke Pending oleh Siti Rahma (1 Jan 2027)']
-                }
-            ],
+            tasks: [],
             fieldVisits: [
-                { id: 'VST-01', month: '2027-01', area: 'Dalam Kota Bandung', location: 'Game Master – Kantor Cabang Dago', address: 'Jl. Ir. H. Juanda No. 120, Bandung', pic: 'Siti Rahma', targetDate: '2027-01-02', actualDate: '2027-01-02', status: 'Visited', notes: 'Display & kebersihan area baik, dokumentasi terlampir.' },
-                { id: 'VST-02', month: '2027-01', area: 'Luar Kota Bandung', location: 'Joy n Fun – Gudang & Cabang Cimahi', address: 'Jl. Raya Baros No. 45, Cimahi', pic: 'Andi Wijaya', targetDate: '2027-01-04', actualDate: '2027-01-04', status: 'Visited', notes: 'Instalasi & kelengkapan APAR selesai 100%.' },
-                { id: 'VST-03', month: '2027-01', area: 'Dalam Kota Bandung', location: 'Game Master Joy n Fun – Soekarno-Hatta', address: 'Jl. Soekarno-Hatta No. 550, Bandung', pic: 'Rizky Pratama', targetDate: '2027-01-08', actualDate: '', status: 'Scheduled', notes: 'Jadwal inspeksi pukul 09.00 WIB.' },
-                { id: 'VST-04', month: '2027-01', area: 'Luar Kota Bandung', location: 'Site D – Lembang', address: 'Jl. Raya Lembang KM 12, Bandung Barat', pic: 'Andi Wijaya', targetDate: '2027-01-14', actualDate: '', status: 'Not Visited', notes: 'Menunggu cuaca cerah.' },
-                { id: 'VST-05', month: '2027-01', area: 'Dalam Kota Bandung', location: 'Site E – Buahbatu', address: 'Jl. Buahbatu No. 211, Bandung', pic: 'Dewi Lestari', targetDate: '2027-01-18', actualDate: '', status: 'Rescheduled', notes: 'Dijadwalkan ulang karena renovasi.' },
-                { id: 'VST-06', month: '2027-01', area: 'Luar Kota Bandung', location: 'Site F – Soreang', address: 'Jl. Al-Fathu No. 8, Kab. Bandung', pic: 'Siti Rahma', targetDate: '2027-01-22', actualDate: '', status: 'Not Visited', notes: '' }
+                { id: 'VST-01', month: '2027-01', area: 'Dalam Kota Bandung', location: 'Game Master – Kantor Cabang Dago', address: 'Jl. Ir. H. Juanda No. 120, Bandung', pic: 'Jnana Consultant', targetDate: '2027-01-02', actualDate: '2027-01-02', status: 'Visited', notes: 'Display & kebersihan area baik, dokumentasi terlampir.' }
             ],
-            reports: [
-                { id: 'REP-01', file: 'Laporan_Kunjungan_SiteA_Jan2027.pdf', project: 'Audit K3 & Site Inspection', sender: 'Siti Rahma', email: 'siti.rahma@jnanaconsultant.co.id', category: 'Kunjungan Lapangan', source: 'Email Perusahaan', date: '2027-01-02', status: 'Verified', size: '2.4 MB' },
-                { id: 'REP-02', file: 'Topologi_Fiber_Sukajadi.pptx', project: 'Ekspansi Fiber Jabar', sender: 'Andi Wijaya', email: 'andi.wijaya@jnanaconsultant.co.id', category: 'Audit Teknis', source: 'Upload Aplikasi', date: '2027-01-01', status: 'Pending Review', size: '5.1 MB' },
-                { id: 'REP-03', file: 'UAT_ERP_Gudang_v2.xlsx', project: 'Implementasi ERP Gudang', sender: 'Dewi Lestari', email: 'dewi.lestari@jnanaconsultant.co.id', category: 'Progress Mingguan', source: 'Email Perusahaan', date: '2027-01-01', status: 'Verified', size: '840 KB' },
-                { id: 'REP-04', file: 'Dokumentasi_Rack_Cimahi.png', project: 'Upgrade Server Data Center', sender: 'Rizky Pratama', email: 'rizky.pratama@jnanaconsultant.co.id', category: 'Kunjungan Lapangan', source: 'Upload Aplikasi', date: '2026-12-30', status: 'Verified', size: '1.9 MB' }
-            ],
+            reports: [],
             visitReports: [],
             programReports: [],
             notifications: [
-                { id: 1, title: 'Tugas Overdue!', msg: 'Konfigurasi Firewall Core Switch melewati deadline (30 Des 2026).', time: '10 menit lalu', type: 'danger', read: false },
-                { id: 2, title: 'Laporan Masuk via Email', msg: 'Siti Rahma mengirim Laporan_Kunjungan_SiteA_Jan2027.pdf', time: '1 jam lalu', type: 'info', read: false },
-                { id: 3, title: 'Pengingat Kunjungan', msg: 'Site C – Data Center dijadwalkan pada 8 Januari 2027.', time: '3 jam lalu', type: 'warning', read: false },
-                { id: 4, title: 'Status Tugas Berubah', msg: 'Dewi Lestari memindahkan UAT Modul Stok ke Under Review.', time: 'Kemarin', type: 'success', read: false }
+                { id: 1, title: 'Sistem Siap Digunakan', msg: 'Semua perubahan data otomatis tersimpan secara permanen.', time: 'Baru saja', type: 'success', read: false }
             ]
         };
 
-        let activeCharts = [];
-
-        // ---- HELPERS ----
-        function isOverdue(deadline, status) {
-            if (status === 'Completed' || status === 'Cancelled') return false;
-            return new Date(deadline) < new Date('2027-01-01');
-        }
-        function getPicAvatar(name) {
-            const m = state.team.find(t => t.name === name);
-            return m ? m.avatar : `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=0d9488&color=fff`;
-        }
-        function priorityBadge(p) {
-            const map = {
-                'Critical': 'bg-red-100 text-red-700 border-red-200',
-                'High': 'bg-orange-100 text-orange-700 border-orange-200',
-                'Medium': 'bg-blue-100 text-blue-700 border-blue-200',
-                'Low': 'bg-slate-100 text-slate-600 border-slate-200'
-            };
-            return `<span class="px-2 py-0.5 text-[10px] font-bold rounded-full border ${map[p] || map.Low}">${p}</span>`;
-        }
-        function statusBadge(s) {
-            const map = {
-                'To Do': 'bg-slate-100 text-slate-700',
-                'Urgent': 'bg-red-500 text-white',
-                'On Progress': 'bg-blue-100 text-blue-700',
-                'Pending': 'bg-amber-100 text-amber-700',
-                'Under Review': 'bg-purple-100 text-purple-700',
-                'Completed': 'bg-emerald-100 text-emerald-700',
-                'Cancelled': 'bg-slate-200 text-slate-500'
-            };
-            return `<span class="px-2 py-0.5 text-[10px] font-semibold rounded-full ${map[s] || 'bg-slate-100'}">${s}</span>`;
-        }
-        function showToast(msg) {
-            const t = document.getElementById('toast');
-            document.getElementById('toast-msg').textContent = msg;
-            t.classList.remove('hidden');
-            setTimeout(() => t.classList.add('hidden'), 3000);
-        }
-        function destroyCharts() {
-            activeCharts.forEach(c => c.destroy());
-            activeCharts = [];
-        }
-
-        // ---- AUTHENTICATION ----
-        function loginWithSSO(provider) {
-            state.currentUser.email = 'jnana.consultant@gmail.com';
-            state.currentUser.role = 'Owner';
-            completeLogin(`Berhasil masuk dengan ${provider} (Owner)`);
-        }
-        function handleManualLogin(e) {
-            e.preventDefault();
-            const email = document.getElementById('login-email').value.trim();
-            const role = document.getElementById('login-role').value;
-            const registered = state.team.find(t => t.email.toLowerCase() === email.toLowerCase());
-            if (registered) {
-                state.currentUser.name = registered.name;
-                state.currentUser.email = registered.email;
-                state.currentUser.role = role;
-                state.currentUser.avatar = registered.avatar;
-            } else {
-                state.currentUser.email = email;
-                state.currentUser.role = role;
-                state.currentUser.name = email.split('@')[0].replace('.', ' ').replace(/\b\w/g, l => l.toUpperCase());
-                state.currentUser.avatar = `https://ui-avatars.com/api/?name=${encodeURIComponent(state.currentUser.name)}&background=0d9488&color=fff`;
+        let state = defaultState;
+        try {
+            const saved = localStorage.getItem(STORAGE_KEY);
+            if (saved) {
+                const parsed = JSON.parse(saved);
+                state = { ...defaultState, ...parsed };
+                state.companyLogo = localStorage.getItem('pf_company_logo') || DEFAULT_LOGO;
             }
-            completeLogin(`Selamat datang, ${state.currentUser.name} (${role})`);
-        }
-        function completeLogin(msg) {
-            document.getElementById('login-screen').classList.add('hidden');
-            document.getElementById('app-shell').classList.remove('hidden');
-            document.getElementById('sidebar-name').textContent = state.currentUser.name;
-            document.getElementById('sidebar-role').textContent = state.currentUser.role;
-            document.getElementById('sidebar-avatar').src = state.currentUser.avatar;
-            const addTaskBtn = document.getElementById('header-add-task-btn');
-            if (addTaskBtn) addTaskBtn.classList.toggle('hidden', state.currentUser.role !== 'Owner');
-            renderNotifications();
-            navigate('dashboard');
-            showToast(msg);
-        }
-        function logout() {
-            document.getElementById('app-shell').classList.add('hidden');
-            document.getElementById('login-screen').classList.remove('hidden');
+        } catch (e) {
+            console.warn('Gagal memuat state dari localStorage:', e);
         }
 
-        // ---- NAVIGATION ----
-        function toggleSidebar(open) {
-            const sb = document.getElementById('sidebar');
-            const bd = document.getElementById('sidebar-backdrop');
-            if (open) {
-                sb.classList.remove('-translate-x-full');
-                bd.classList.remove('hidden');
-            } else {
-                sb.classList.add('-translate-x-full');
-                bd.classList.add('hidden');
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                    currentUser: state.currentUser,
+                    projects: state.projects,
+                    team: state.team,
+                    tasks: state.tasks,
+                    fieldVisits: state.fieldVisits,
+                    reports: state.reports,
+                    visitReports: state.visitReports,
+                    programReports: state.programReports,
+                    notifications: state.notifications
+                }));
+            } catch (e) {
+                console.warn('Gagal menyimpan state ke localStorage:', e);
             }
         }
         function navigate(page) {
@@ -876,7 +800,7 @@
             const urg = state.tasks.filter(t => t.status === 'Urgent').length;
             const over = state.tasks.filter(t => isOverdue(t.deadline, t.status)).length;
             const visited = state.fieldVisits.filter(v => v.status === 'Visited').length;
-            const avgProj = Math.round(state.projects.reduce((a, b) => a + b.progress, 0) / state.projects.length);
+            const avgProj = state.projects.length ? Math.round(state.projects.reduce((a, b) => a + b.progress, 0) / state.projects.length) : 0;
 
             el.innerHTML = `
             <div class="space-y-6 fade-in">
@@ -1205,9 +1129,100 @@
                 msg: `"${task.title}" dipindahkan ke ${newStatus} oleh ${state.currentUser.name}.`,
                 time: 'Baru saja', type: 'info', read: false
             });
+            saveState();
             renderNotifications();
             navigate('kanban');
             showToast(`Status diubah ke ${newStatus}`);
+        }
+
+        // ---- 4. PROJECTS ----
+        function renderProjects(el) {
+            const isOwner = state.currentUser.role === 'Owner';
+            el.innerHTML = `
+            <div class="space-y-4 fade-in">
+                <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex flex-wrap justify-between items-center gap-3">
+                    <div>
+                        <h3 class="font-bold text-navy-900 text-sm">Daftar Proyek (${state.projects.length})</h3>
+                        <p class="text-[11px] text-slate-500">${isOwner ? 'Anda memiliki akses Owner untuk menambah atau menghapus proyek.' : 'Hanya Owner yang dapat menambah atau menghapus proyek.'}</p>
+                    </div>
+                    ${isOwner ? `
+                        <button onclick="openProjectModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold bg-teal-600 hover:bg-teal-700 text-white rounded-xl shadow-sm transition">
+                            <i class="fa-solid fa-folder-plus"></i> Tambah Proyek
+                        </button>
+                    ` : ''}
+                </div>
+                ${state.projects.length === 0 ? `
+                <div class="bg-white rounded-2xl p-8 text-center border border-dashed border-slate-300 text-slate-500 text-sm">
+                    <i class="fa-solid fa-folder-open text-3xl text-slate-300 mb-2"></i>
+                    <p class="font-semibold">Belum ada proyek yang ditambahkan.</p>
+                    <p class="text-xs mt-1">Klik tombol <strong>Tambah Proyek</strong> untuk mulai membuat portofolio proyek.</p>
+                </div>` : `
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    ${state.projects.map(p => `
+                    <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3">
+                        <div class="flex justify-between items-start gap-2">
+                            <div>
+                                <span class="text-[10px] font-bold text-teal-600 uppercase">${p.id}</span>
+                                <h3 class="text-base font-bold text-navy-900">${p.name}</h3>
+                                <p class="text-xs text-slate-500">${p.client}</p>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="px-2.5 py-1 text-[10px] font-bold rounded-full ${p.status==='At Risk'?'bg-red-100 text-red-700':'bg-teal-50 text-teal-700'}">${p.status}</span>
+                                ${isOwner ? `<button onclick="deleteProject('${p.id}')" title="Hapus Proyek" class="p-1.5 text-slate-400 hover:text-red-600 rounded-lg transition"><i class="fa-solid fa-trash text-xs"></i></button>` : ''}
+                            </div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-xs font-semibold mb-1">
+                                <span>Progres Proyek</span><span>${p.progress}%</span>
+                            </div>
+                            <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                                <div class="h-full bg-teal-600 rounded-full" style="width:${p.progress}%"></div>
+                            </div>
+                        </div>
+                        <div class="flex justify-between text-xs text-slate-500 pt-2 border-t border-slate-100">
+                            <span><i class="fa-solid fa-wallet mr-1"></i>${p.budget || '-'}</span>
+                            <span><i class="fa-regular fa-calendar mr-1"></i>Deadline: ${p.deadline}</span>
+                        </div>
+                    </div>`).join('')}
+                </div>`}
+            </div>`;
+        }
+
+        function openProjectModal() {
+            if (state.currentUser.role !== 'Owner') {
+                showToast('Hanya Owner yang dapat menambahkan proyek');
+                return;
+            }
+            document.getElementById('project-modal').classList.remove('hidden');
+            document.getElementById('project-modal').classList.add('flex');
+        }
+        function closeProjectModal() {
+            document.getElementById('project-modal').classList.add('hidden');
+            document.getElementById('project-modal').classList.remove('flex');
+        }
+        function saveProject(e) {
+            e.preventDefault();
+            if (state.currentUser.role !== 'Owner') return;
+            state.projects.unshift({
+                id: 'PRJ-' + String(Date.now()).slice(-3),
+                name: document.getElementById('prj-name').value.trim(),
+                client: document.getElementById('prj-client').value.trim(),
+                budget: document.getElementById('prj-budget').value.trim() || '-',
+                deadline: document.getElementById('prj-deadline').value,
+                status: document.getElementById('prj-status').value,
+                progress: Number(document.getElementById('prj-progress').value) || 0
+            });
+            saveState();
+            closeProjectModal();
+            navigate('projects');
+            showToast('Proyek baru berhasil ditambahkan & disimpan');
+        }
+        function deleteProject(id) {
+            if (state.currentUser.role !== 'Owner') return;
+            state.projects = state.projects.filter(p => p.id !== id);
+            saveState();
+            navigate('projects');
+            showToast('Proyek berhasil dihapus');
         }
 
         // ---- 4. PROJECTS ----
@@ -1370,6 +1385,7 @@
                 status: 'Scheduled',
                 notes: document.getElementById('vst-notes').value.trim()
             });
+            saveState();
             closeVisitModal();
             navigate('field-visits');
             showToast('Lokasi kunjungan baru ditambahkan');
@@ -1388,6 +1404,7 @@
                 type: isChecked ? 'success' : 'warning',
                 read: false
             });
+            saveState();
             renderNotifications();
             navigate('field-visits');
             showToast(`Status kunjungan: ${visit.status}`);
@@ -1421,10 +1438,14 @@
                     <h4 class="font-bold text-navy-900 text-xs uppercase tracking-wider"><i class="fa-solid fa-clipboard-check text-teal-600 mr-1.5"></i>Laporan Visit Terbaru (${state.visitReports.length})</h4>
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
                         ${state.visitReports.map(vr => `
-                        <div class="p-3 rounded-xl bg-teal-50/40 border border-teal-100">
+                        <div class="p-3 rounded-xl bg-teal-50/40 border border-teal-100 relative">
                             <div class="flex justify-between font-bold text-navy-900"><span>${vr.location}</span><span class="text-teal-700">${vr.brand}</span></div>
                             <p class="text-[11px] text-slate-600 mt-1"><strong>Temuan:</strong> ${vr.temuan || '-'} • <strong>Follow Up:</strong> ${vr.followup || '-'}</p>
-                            <p class="text-[10px] text-slate-400 mt-1">Oleh ${vr.sender} • ${vr.date}</p>
+                            ${vr.mediaNames && vr.mediaNames.length ? `<p class="text-[10px] text-teal-700 font-semibold mt-1"><i class="fa-solid fa-photo-film mr-1"></i>Media: ${vr.mediaNames.join(', ')}</p>` : ''}
+                            <div class="flex justify-between items-center mt-1">
+                                <p class="text-[10px] text-slate-400">Oleh ${vr.sender} • ${vr.date}</p>
+                                ${state.currentUser.role === 'Owner' ? `<button onclick="deleteVisitReport('${vr.id}')" class="text-red-500 hover:underline text-[10px]">Hapus</button>` : ''}
+                            </div>
                         </div>`).join('')}
                     </div>
                 </div>` : ''}
@@ -1437,7 +1458,10 @@
                         <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
                             <div class="flex justify-between font-bold text-navy-900"><span>${pr.program}</span><span class="text-slate-500">${pr.location}</span></div>
                             <p class="text-[11px] text-slate-600 mt-1"><strong>Petugas:</strong> ${pr.karyawan} • <strong>Kondisi:</strong> ${pr.kondisi}</p>
-                            <p class="text-[10px] text-slate-400 mt-1">Oleh ${pr.sender} • ${pr.date}</p>
+                            <div class="flex justify-between items-center mt-1">
+                                <p class="text-[10px] text-slate-400">Oleh ${pr.sender} • ${pr.date}</p>
+                                ${state.currentUser.role === 'Owner' ? `<button onclick="deleteProgramReport('${pr.id}')" class="text-red-500 hover:underline text-[10px]">Hapus</button>` : ''}
+                            </div>
                         </div>`).join('')}
                     </div>
                 </div>` : ''}
@@ -1452,10 +1476,11 @@
                                 <th class="px-4 py-3">Sumber</th>
                                 <th class="px-4 py-3">Tanggal</th>
                                 <th class="px-4 py-3">Status</th>
+                                ${state.currentUser.role === 'Owner' ? `<th class="px-4 py-3 text-right">Aksi</th>` : ''}
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-slate-100">
-                            ${state.reports.map(r => `
+                            ${state.reports.length === 0 ? `<tr><td colspan="7" class="px-4 py-6 text-center text-slate-400">Belum ada laporan dokumen. Silakan upload atau kirim via email.</td></tr>` : state.reports.map(r => `
                             <tr class="hover:bg-slate-50">
                                 <td class="px-4 py-3 font-semibold text-navy-900"><i class="fa-regular fa-file-lines text-teal-600 mr-2"></i>${r.file}<span class="block text-[10px] text-slate-400 font-normal ml-5">${r.size}</span></td>
                                 <td class="px-4 py-3"><div>${r.project}</div><div class="text-[10px] text-slate-500">${r.category}</div></td>
@@ -1463,11 +1488,31 @@
                                 <td class="px-4 py-3"><span class="px-2 py-0.5 text-[10px] rounded-full ${r.source==='Email Perusahaan'?'bg-blue-50 text-blue-700':'bg-slate-100 text-slate-700'}">${r.source}</span></td>
                                 <td class="px-4 py-3 text-slate-500">${r.date}</td>
                                 <td class="px-4 py-3"><span class="px-2 py-0.5 text-[10px] font-bold rounded-full ${r.status==='Verified'?'bg-emerald-100 text-emerald-700':'bg-amber-100 text-amber-700'}">${r.status}</span></td>
+                                ${state.currentUser.role === 'Owner' ? `<td class="px-4 py-3 text-right"><button onclick="deleteReport('${r.id}')" class="text-slate-400 hover:text-red-600 p-1"><i class="fa-solid fa-trash"></i></button></td>` : ''}
                             </tr>`).join('')}
                         </tbody>
                     </table>
                 </div>
             </div>`;
+        }
+
+        function deleteReport(id) {
+            state.reports = state.reports.filter(r => r.id !== id);
+            saveState();
+            navigate('reports');
+            showToast('Laporan dihapus');
+        }
+        function deleteVisitReport(id) {
+            state.visitReports = state.visitReports.filter(v => v.id !== id);
+            saveState();
+            navigate('reports');
+            showToast('Laporan Visit dihapus');
+        }
+        function deleteProgramReport(id) {
+            state.programReports = state.programReports.filter(p => p.id !== id);
+            saveState();
+            navigate('reports');
+            showToast('Laporan Program dihapus');
         }
 
         function openLaporanVisitModal() {
@@ -1480,6 +1525,8 @@
         }
         function saveLaporanVisit(e) {
             e.preventDefault();
+            const mediaInput = document.getElementById('lv-media');
+            const mediaNames = mediaInput && mediaInput.files ? Array.from(mediaInput.files).map(f => f.name) : [];
             state.visitReports.unshift({
                 id: 'VR-' + Date.now(),
                 location: document.getElementById('lv-location').value.trim(),
@@ -1487,9 +1534,12 @@
                 temuan: document.getElementById('lv-temuan').value.trim(),
                 followup: document.getElementById('lv-followup').value.trim(),
                 catatan: document.getElementById('lv-catatan').value.trim(),
+                mediaNames,
                 sender: state.currentUser.name,
                 date: '2027-01-01'
             });
+            if (mediaInput) mediaInput.value = '';
+            saveState();
             closeLaporanVisitModal();
             navigate('reports');
             showToast('Laporan Visit berhasil disimpan');
@@ -1516,6 +1566,7 @@
                 sender: state.currentUser.name,
                 date: '2027-01-01'
             });
+            saveState();
             closeLaporanProgramModal();
             navigate('reports');
             showToast('Laporan Program & Project berhasil disimpan');
@@ -1727,6 +1778,7 @@
                 });
                 showToast(`Anggota baru "${name}" berhasil ditambahkan`);
             }
+            saveState();
             closeTeamModal();
             navigate('team');
         }
@@ -1739,6 +1791,7 @@
             const member = state.team.find(t => t.id === id);
             if (!member) return;
             state.team = state.team.filter(t => t.id !== id);
+            saveState();
             navigate('team');
             showToast(`Anggota "${member.name}" telah dihapus dari tim`);
         }
@@ -1912,11 +1965,13 @@
                 });
                 showToast('Tugas baru berhasil ditambahkan');
             }
+            saveState();
             closeTaskModal();
             navigate(state.currentPage);
         }
         function deleteTask(id) {
             state.tasks = state.tasks.filter(t => t.id !== id);
+            saveState();
             navigate(state.currentPage);
             showToast('Tugas telah dihapus');
         }
@@ -1946,6 +2001,7 @@
                 status: 'Pending Review',
                 size: '1.2 MB'
             });
+            saveState();
             closeReportModal();
             navigate('reports');
             showToast('Laporan berhasil masuk & dikategorikan otomatis');
